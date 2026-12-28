@@ -107,7 +107,7 @@ html[data-theme="dark"] {
   --color-foreground: var(--foreground);
   --color-white: var(--background);
   --font-sans: var(--font-inter), Inter, sans-serif;
-  --font-display: var(--font-inter), Inter, sans-serif;
+  --font-display: var(--font-newsreader), Newsreader, Georgia, serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
@@ -128,6 +128,14 @@ h3,
 h4 {
   font-family: var(--font-inter), Inter, sans-serif;
   letter-spacing: -0.03em;
+}
+
+.lab-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 80%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 80%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 92%);
 }
 
 ::selection {

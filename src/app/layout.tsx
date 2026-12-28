@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
 import { marketingSiteIsVisible } from "@/lib/marketing-mode";
 import { opportunity } from "@/lib/opportunity";
 import { site } from "@/lib/site";
@@ -9,6 +9,13 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-newsreader",
   display: "swap",
 });
 
@@ -52,7 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
 
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable} h-full antialiased`}>
       <head>
         <script id="theme-boot" dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>

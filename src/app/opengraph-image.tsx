@@ -2,16 +2,16 @@ import { ImageResponse } from "next/og";
 import { marketingSiteIsVisible } from "@/lib/marketing-mode";
 import { opportunity } from "@/lib/opportunity";
 
-export const alt = "The Opportunity Intelligence Layer. Find opportunities, rank actions, and run agentic execution.";
+export const alt = "Avasara Lab. From research to live products.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function OpenGraphImage() {
   const marketing = await marketingSiteIsVisible();
-  const headline = marketing
-    ? "Find the opportunity. Build the intelligence. Automate the outcome."
-    : opportunity.title;
-  const subhead = marketing ? "Turn business signals into automation opportunities." : opportunity.description;
+  const headline = marketing ? "From research to live products." : opportunity.title;
+  const subhead = marketing
+    ? "An AI-native lab for tools, software, agents, and bots."
+    : opportunity.description;
   return new ImageResponse(
     (
       <div

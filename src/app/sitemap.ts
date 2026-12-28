@@ -5,6 +5,9 @@ import { site } from "@/lib/site";
 
 const marketingPaths = [
   "/",
+  "/projects",
+  "/notes",
+  "/notes/introducing-the-studio",
   "/services",
   ...servicePages.map((page) => `/services/${page.slug}`),
   "/products",
@@ -22,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = marketing ? marketingPaths : ["/", "/login", "/register"];
   return paths.map((path) => ({
     url: new URL(path, site.url).toString(),
-    lastModified: marketing ? "2026-10-21" : "2026-11-06",
+    lastModified: marketing ? "2026-12-28" : "2026-11-06",
     changeFrequency: "monthly",
     priority: path === "/" ? 1 : 0.7,
   }));
