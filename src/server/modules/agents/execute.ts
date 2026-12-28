@@ -46,6 +46,15 @@ export async function createSupportAgent(
   if (!opportunity.executable || opportunity.suggestedAgent !== SUPPORT_AGENT_NAME) {
     throw new WorkflowError("This opportunity does not have an executor. The recommendation is recorded, and no external tool is called.");
   }
+  if (opportunity.status !== "APPROVED" && opportunity.status !== "FAILED") {
+    throw new WorkflowError("Approve the opportunity before creating the support agent.");
+  }
+  const [existing] = await db
+    .select({ id: agents.id })
+    .from(agents)
+    .where(and(eq(agents.organizationId, input.organizationId), eq(agents.opportunityId, opportunity.id)))
+    .limit(1);
+  if (existing) return existing.id;
   const id = createId();
   await db.insert(agents).values({
     id,
@@ -208,7 +217,7 @@ export async function executeSupportWorkflow(
     approvalId: approval.id,
     status: failed ? "failed" : "completed",
     verificationStatus: failed ? "failed" : "verified",
-    summary: failed ? verification.failures.join(" ") : `${plan.sends.length} simulated replies matched observed approved answers.`,
+    summary: failed ? verification.failures.join(" ") : `${plan.sends.length} simulated ${plan.sends.length === 1 ? "reply" : "replies"} matched observed approved answers.`,
     finishedAt: new Date(),
   });
   const [workflow] = await db.select().from(workflows).where(eq(workflows.organizationId, input.organizationId)).limit(1);
@@ -265,7 +274,7 @@ export async function executeSupportWorkflow(
       "MEASURE",
       failed
         ? "No measured impact was recorded because verification failed."
-        : `Recorded ${plan.sends.length} simulated replies. Time saved remains an estimate of ${measuredMinutes} minutes.`,
+        : `Recorded ${plan.sends.length} simulated ${plan.sends.length === 1 ? "reply" : "replies"}. Time saved remains an estimate of ${measuredMinutes} minutes.`,
       { simulatedReplies: plan.sends.length, estimatedMinutes: failed ? 0 : measuredMinutes },
       "estimate",
     ),

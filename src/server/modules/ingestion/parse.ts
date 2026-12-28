@@ -14,25 +14,41 @@ const HEADER_MAP: Record<string, string> = {
   type: "type",
   record_type: "type",
   recordtype: "type",
+  event_type: "type",
   occurred_at: "occurredAt",
   occurredat: "occurredAt",
   timestamp: "occurredAt",
   date: "occurredAt",
+  created_at: "occurredAt",
+  createdat: "occurredAt",
+  event_date: "occurredAt",
   title: "title",
   subject: "title",
   body: "body",
   message: "body",
   text: "body",
+  content: "body",
+  description: "body",
   transcript: "body",
   notes: "notes",
   external_id: "externalId",
   externalid: "externalId",
   id: "externalId",
   customer: "customer",
+  client: "customer",
+  customer_name: "customer",
+  customername: "customer",
   department: "department",
+  team: "department",
   intent: "intent",
+  category: "intent",
+  topic: "intent",
+  issue_type: "intent",
+  issuetype: "intent",
   approved_answer: "approvedAnswer",
   approvedanswer: "approvedAnswer",
+  resolution: "approvedAnswer",
+  reply: "approvedAnswer",
   deal_id: "dealId",
   dealid: "dealId",
   activity_type: "activityType",
@@ -45,6 +61,17 @@ const HEADER_MAP: Record<string, string> = {
   project: "project",
   mentions_manual_reporting: "mentionsManualReporting",
 };
+
+export const CSV_COLUMN_GUIDE = [
+  { column: "type", aliases: "record_type, event_type", note: "Use support_conversation, sales_activity, meeting_transcript, operational_record, or document. If type is missing and an intent column is present, rows are treated as support conversations." },
+  { column: "date", aliases: "occurred_at, timestamp, created_at", note: "When the event happened." },
+  { column: "message", aliases: "body, text, content, description, transcript, notes", note: "Required. The conversation or record text." },
+  { column: "customer", aliases: "client, customer_name", note: "Optional. Used to group people in Business Memory." },
+  { column: "intent", aliases: "category, topic, issue_type", note: "Optional but needed for repeated-support detection unless the wording matches a known pattern." },
+  { column: "department", aliases: "team", note: "Optional. Shown on signals and opportunities." },
+  { column: "approved_answer", aliases: "resolution, reply", note: "Optional. The support agent can only propose an answer already stored on the conversations." },
+] as const;
+
 
 function normalizeKey(key: string) {
   const trimmed = key.trim().replace(/\s+/g, "_");
@@ -74,12 +101,12 @@ function parseOccurredAt(value: string | undefined) {
 }
 
 function recordFromRow(row: Record<string, string>, index: number): NormalizedRecord {
-  const typeValue = row.type || "document";
+  const typeValue = row.type || (row.intent ? "support_conversation" : "document");
   if (!isEventType(typeValue)) {
     throw new ParseError(`Row ${index} has an unknown type “${typeValue}”.`);
   }
   const body = row.body || row.notes;
-  if (!body) throw new ParseError(`Row ${index} needs a body, message, transcript, or notes column.`);
+  if (!body) throw new ParseError(`Row ${index} needs a message column such as body, message, text, content, description, transcript, or notes.`);
   const attributes: Record<string, unknown> = {};
   for (const key of [
     "customer",
@@ -115,7 +142,7 @@ export function parseCsv(text: string): NormalizedRecord[] {
   const rows = parseCsvRows(text).filter((row) => row.some((cell) => cell.trim()));
   if (rows.length < 2) throw new ParseError("The CSV needs a header row and at least one record.");
   const headers = rows[0].map((header) => normalizeKey(header));
-  if (!headers.some(Boolean)) throw new ParseError("The CSV header does not include a recognized column.");
+  assertUsableHeaders(headers, "CSV");
   return rows.slice(1, MAX_RECORDS + 1).map((cells, index) => {
     const row: Record<string, string> = {};
     headers.forEach((header, cellIndex) => {
@@ -166,6 +193,15 @@ export function parseCsvRows(text: string) {
     rows.push(row);
   }
   return rows;
+}
+
+function assertUsableHeaders(headers: (string | null)[], source: string) {
+  if (!headers.some(Boolean)) {
+    throw new ParseError(`The ${source} header does not include a recognized column. Use message/body and date/occurred_at, or download the sample CSV on Business Connect.`);
+  }
+  if (!headers.includes("body") && !headers.includes("notes")) {
+    throw new ParseError(`The ${source} needs a message column such as body, message, text, content, description, transcript, or notes. Download the sample CSV on Business Connect.`);
+  }
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -234,7 +270,7 @@ export async function parseXlsx(bytes: Buffer): Promise<NormalizedRecord[]> {
   headerRow.eachCell({ includeEmpty: true }, (cell, column) => {
     headers[column - 1] = normalizeKey(cellString(cell.value));
   });
-  if (!headers.some(Boolean)) throw new ParseError("The worksheet header does not include a recognized column.");
+  assertUsableHeaders(headers, "worksheet");
   const records: NormalizedRecord[] = [];
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1 || records.length >= MAX_RECORDS) return;

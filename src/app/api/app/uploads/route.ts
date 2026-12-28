@@ -20,7 +20,16 @@ export async function POST(request: Request) {
     });
     if (result.queued) await enqueueIngestion(result.jobId);
     const [stored] = await context.db.select().from(ingestionJobs).where(eq(ingestionJobs.id, result.jobId)).limit(1);
-    return Response.json({ ...result, status: stored?.status ?? "pending", error: stored?.error ?? null });
+    return Response.json({
+      ...result,
+      status: stored?.status ?? "pending",
+      error: stored?.error ?? ("warning" in result ? result.warning : null) ?? null,
+      recordsRead: stored?.recordsRead ?? ("read" in result ? result.read : 0) ?? 0,
+      recordsWritten: stored?.recordsWritten ?? ("written" in result ? result.written : 0) ?? 0,
+      duplicatesSkipped: "skipped" in result ? result.skipped ?? 0 : 0,
+      signals: "signals" in result ? result.signals ?? 0 : 0,
+      opportunities: "opportunities" in result ? result.opportunities ?? 0 : 0,
+    });
   } catch (error) {
     return jsonError(error);
   }

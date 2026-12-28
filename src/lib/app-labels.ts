@@ -44,11 +44,31 @@ const PROVENANCE_HINTS: Record<string, string> = {
   recommendation: "A suggested next step, not a completed result.",
 };
 
+const CONNECTOR_LABELS: Record<string, string> = {
+  upload: "File upload",
+  hubspot: "HubSpot",
+  gmail: "Gmail",
+  slack: "Slack",
+  notion: "Notion",
+  clickup: "ClickUp",
+  quickbooks: "QuickBooks",
+};
+
+export function connectorLabel(value: string) {
+  return CONNECTOR_LABELS[value.trim().toLowerCase()] ?? labelize(value);
+}
+
 export function labelize(value: string) {
   const cleaned = value.replace(/[_-]+/g, " ").trim().toLowerCase();
   if (!cleaned) return value;
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
+
+export function pluralize(count: number, singular: string, plural = `${singular}s`) {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+export const SERVICE_UNAVAILABLE = "Service temporarily unavailable, please try again shortly.";
 
 export function toneFor(value: string): BadgeTone {
   return TONES[value.trim().toLowerCase()] ?? "neutral";

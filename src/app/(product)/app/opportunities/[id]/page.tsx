@@ -71,6 +71,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ id
             status={opportunity.status}
             executable={opportunity.executable}
             canAct={canWrite(context.role)}
+            agentId={agents[0]?.id ?? null}
             layout="stack"
           />
         </aside>
@@ -157,11 +158,18 @@ export default async function OpportunityPage({ params }: { params: Promise<{ id
             ))}
           </ul>
         ) : (
-          <p className="text-sm leading-6 text-muted">No agent is linked yet. Create the support agent from Next actions when an executor is available.</p>
+          <p className="text-sm leading-6 text-muted">No agent is linked yet. Approve this opportunity, then create the support agent from Next actions.</p>
         )}
       </Section>
     </>
   );
+}
+
+function titleRepeatsExcerpt(title: string, excerpt: string) {
+  const cleanTitle = title.replace(/\s+/g, " ").trim();
+  const cleanExcerpt = excerpt.replace(/\s+/g, " ").trim();
+  if (!cleanTitle || !cleanExcerpt) return true;
+  return cleanExcerpt === cleanTitle || cleanExcerpt.startsWith(cleanTitle) || cleanTitle.startsWith(cleanExcerpt);
 }
 
 function EvidenceCard({
@@ -184,7 +192,7 @@ function EvidenceCard({
         <StatusBadge value={item.role} />
         <StatusBadge value={item.type} />
       </div>
-      <h3 className="mt-2 text-sm font-semibold text-navy">{item.title}</h3>
+      {titleRepeatsExcerpt(item.title, item.excerpt) ? null : <h3 className="mt-2 text-sm font-semibold text-navy">{item.title}</h3>}
       <blockquote className="mt-2 border-l-2 border-line pl-3 text-sm leading-6 text-muted">{item.excerpt}</blockquote>
       <p className="mt-2 text-xs text-muted">
         {formatWhen(item.occurredAt, true)} · <span className="font-mono">event {item.eventId}</span>

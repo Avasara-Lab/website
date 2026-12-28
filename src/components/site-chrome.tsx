@@ -14,6 +14,7 @@ function isStudioPath(pathname: string) {
 
 export function SiteHeaderSwitch({ showMarketing }: { showMarketing: boolean }) {
   const pathname = usePathname();
+  if (pathname.startsWith("/app")) return null;
   if (isStudioPath(pathname)) return <StudioHeader />;
   if (showMarketing || pathname === "/company") return <SiteHeader />;
   return <ProductSiteHeader />;
@@ -21,6 +22,7 @@ export function SiteHeaderSwitch({ showMarketing }: { showMarketing: boolean }) 
 
 export function SiteFooterSwitch({ showMarketing }: { showMarketing: boolean }) {
   const pathname = usePathname();
+  if (pathname.startsWith("/app")) return null;
   if (isStudioPath(pathname)) return <StudioFooter />;
   if (showMarketing || pathname === "/company") return <SiteFooter />;
   return <ProductSiteFooter />;

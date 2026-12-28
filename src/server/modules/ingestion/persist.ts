@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { AppDatabase } from "@/server/db/client";
 import {
   businessEntities,
@@ -25,10 +25,19 @@ export async function ingestRecords(
   },
 ) {
   let written = 0;
+  let skipped = 0;
   for (const record of input.records) {
-    const dedupeKey = sha256(
-      [input.organizationId, record.type, record.externalId ?? "", record.occurredAt, record.title, record.body].join("|"),
-    );
+    const dedupeKey = eventDedupeKey(input.organizationId, record);
+    const legacyKey = legacyDedupeKey(input.organizationId, record);
+    const [existing] = await db
+      .select({ id: businessEvents.id })
+      .from(businessEvents)
+      .where(and(eq(businessEvents.organizationId, input.organizationId), inArray(businessEvents.dedupeKey, [dedupeKey, legacyKey])))
+      .limit(1);
+    if (existing) {
+      skipped += 1;
+      continue;
+    }
     const entityId = await ensureEntities(db, input.organizationId, record);
     const inserted = await db
       .insert(businessEvents)
@@ -49,6 +58,7 @@ export async function ingestRecords(
       .onConflictDoNothing({ target: [businessEvents.organizationId, businessEvents.dedupeKey] })
       .returning({ id: businessEvents.id });
     if (inserted.length) written += 1;
+    else skipped += 1;
   }
   await db
     .update(dataSources)
@@ -61,7 +71,32 @@ export async function ingestRecords(
     })
     .where(and(eq(dataSources.id, input.dataSourceId), eq(dataSources.organizationId, input.organizationId)));
   const intelligence = await refreshIntelligence(db, input.organizationId, input.asOf ?? new Date());
-  return { read: input.records.length, written, ...intelligence };
+  return { read: input.records.length, written, skipped, duplicates: skipped, ...intelligence };
+}
+
+function normalizeText(value: string) {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+export function eventDedupeKey(organizationId: string, record: NormalizedRecord) {
+  const occurredAt = new Date(record.occurredAt).toISOString();
+  return sha256(
+    [
+      organizationId,
+      record.type,
+      record.externalId ?? "",
+      occurredAt,
+      normalizeText(record.body),
+      stringAttr(record.attributes, "customer") ?? "",
+      stringAttr(record.attributes, "intent") ?? "",
+    ].join("|"),
+  );
+}
+
+function legacyDedupeKey(organizationId: string, record: NormalizedRecord) {
+  return sha256(
+    [organizationId, record.type, record.externalId ?? "", record.occurredAt, record.title, record.body].join("|"),
+  );
 }
 
 async function ensureEntities(db: AppDatabase, organizationId: string, record: NormalizedRecord) {
