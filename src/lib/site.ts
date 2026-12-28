@@ -3,17 +3,17 @@ import { resolveSiteUrl } from "./site-url";
 
 export const site = {
   name: "Avasara Lab",
-  tagline: "From research to live products.",
+  tagline: "Turn business signals into automation opportunities.",
   description:
-    "Avasara Lab is an AI-native product lab. A solo founder and AI agents research, build, market, and ship focused tools, software, agents, and bots under one roof.",
+    "We help ambitious businesses turn operational challenges, customer signals, and disconnected workflows into intelligent software, AI-powered automation, and measurable business improvements.",
   url: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
 } as const;
 
 export const nav = [
-  { href: "/projects", label: "Projects" },
-  { href: "/#how-we-build", label: "How We Build" },
-  { href: "/notes", label: "Lab Notes" },
-  { href: "/login", label: "App Login" },
+  { href: "/services", label: "Services" },
+  { href: "/products", label: "Products" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ] as const;
 
 export function pageMetadata({

@@ -1,8 +1,8 @@
 # Avasara Lab
 
-**Avasara Lab** is a solo-founder product lab. The public site is the studio hub: projects, the four-stage lab loop, Lab Notes, and a launch list. **Opportunity Intelligence** is the first live product in this repository: multi-tenant AI business intelligence and agentic execution for founders and small teams. The live site is [https://avasaralab.com](https://avasaralab.com). Marketing pages and the authenticated application at `/app` ship together. `MARKETING_SITE=off` still serves the Opportunity Intelligence landing on `/`. Restore steps are in `src/lib/marketing-window.ts`.
+**Opportunity Intelligence** is the product in this repository: the Opportunity Intelligence Layer, multi-tenant AI business intelligence and agentic execution for founders and small teams. The live site is [https://avasaralab.com](https://avasaralab.com). Marketing pages and the authenticated application at `/app` ship together. Until 16 November 2026 at 00:00 UTC, the public homepage presents Opportunity Intelligence. The studio homepage stays in the repository and returns after that instant. Restore steps are in `src/lib/marketing-window.ts`.
 
-The public line is “From research to live products.” This repository does not publish clients, certifications, revenue, testimonials, or customer metrics. Feedback Intelligence is a synthetic demo. The seeded company “Avasara Demo Technologies” is synthetic and stays labeled that way.
+Avasara Lab is an AI engineering studio for US and global B2B teams. The public line is “Find the opportunity. Build the intelligence. Automate the outcome.” The tagline is “Turn business signals into automation opportunities.” This repository does not publish clients, certifications, revenue, or customer metrics. Feedback Intelligence is a synthetic demo. The seeded company “Avasara Demo Technologies” is synthetic and stays labeled that way.
 
 ## What the application does
 
@@ -84,8 +84,8 @@ Those credentials are for non-production databases only. A fictional demo organi
 
 ## Pages
 
-- `/` studio homepage, unless `MARKETING_SITE=off`
-- `/projects` filterable project directory
+- `/` Opportunity Intelligence landing until 16 November 2026, then the studio homepage
+- `/studio` Avasara Lab Studio hub: projects, lab loop, notes preview, and launch list
 - `/notes` Lab Notes
 - `/notes/introducing-the-studio` inaugural studio note
 - `/company` unlinked, noindex copy of the studio homepage while the product landing is public

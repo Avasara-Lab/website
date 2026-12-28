@@ -54,8 +54,8 @@ export async function AuthScreen({ mode }: { mode: "login" | "register" }) {
         <p className="max-w-xl border-l-2 border-line pl-4 text-xs leading-5 text-muted">
           Data stays inside the organization you join. This application does not publish customer results. A workspace marked synthetic is a demo, and its figures are not a client outcome.
         </p>
-        <Link href={showMarketing ? "/projects" : "/#product"} className="w-fit text-sm font-semibold text-cyan">
-          {showMarketing ? "Back to the lab projects" : "See the product screens"}
+        <Link href={showMarketing ? "/features" : "/#product"} className="w-fit text-sm font-semibold text-cyan">
+          {showMarketing ? "See what the application does today" : "See the product screens"}
         </Link>
       </div>
       <div className="order-2 grid gap-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">

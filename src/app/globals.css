@@ -107,7 +107,8 @@ html[data-theme="dark"] {
   --color-foreground: var(--foreground);
   --color-white: var(--background);
   --font-sans: var(--font-inter), Inter, sans-serif;
-  --font-display: var(--font-newsreader), Newsreader, Georgia, serif;
+  --font-display: var(--font-inter), Inter, sans-serif;
+  --font-studio: var(--font-newsreader), Newsreader, Georgia, serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
@@ -130,7 +131,7 @@ h4 {
   letter-spacing: -0.03em;
 }
 
-.font-display {
+.font-studio {
   font-family: var(--font-newsreader), Newsreader, Georgia, serif;
 }
 

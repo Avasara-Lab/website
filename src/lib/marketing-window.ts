@@ -1,7 +1,7 @@
 /**
  * The studio marketing homepage is hidden until 16 November 2026, 00:00 UTC.
- * `/` shows Opportunity Intelligence during that window. The studio homepage
- * stays in `src/components/studio/home-page.tsx` and is also served, with
+ * `/` shows Opportunity Intelligence during that window. The original homepage
+ * stays in `src/components/marketing/home-page.tsx` and is also served, with
  * noindex and no navigation links, at `/company`.
  *
  * Restore the marketing site:

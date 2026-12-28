@@ -15,16 +15,16 @@ export function StudioHome() {
         <div className="lab-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
         <div className="relative mx-auto grid w-full max-w-6xl items-end gap-12 px-5 py-16 md:px-8 lg:grid-cols-12 lg:py-24">
           <div className="lg:col-span-7">
-            <p className="text-xs font-semibold tracking-[0.18em] text-cyan uppercase">{studio.eyebrow}</p>
-            <h1 className="mt-5 max-w-3xl font-display text-5xl leading-[0.95] font-medium tracking-tight text-navy sm:text-6xl lg:text-7xl">
+            <p className="text-xs font-semibold tracking-[0.18em] text-cyan uppercase">Avasara Lab Studio</p>
+            <h1 className="mt-5 max-w-3xl font-studio text-5xl leading-[0.95] font-medium tracking-tight text-navy sm:text-6xl lg:text-7xl">
               {studio.title}
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">{studio.lede}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/projects" arrow>
+              <ButtonLink href="/studio#projects" arrow>
                 See the projects
               </ButtonLink>
-              <ButtonLink href="/#how-we-build" variant="secondary">
+              <ButtonLink href="/studio#how-we-build" variant="secondary">
                 How we build
               </ButtonLink>
             </div>
@@ -57,7 +57,7 @@ export function StudioHome() {
       <section id="how-we-build" className="scroll-mt-24 bg-inverse text-on-inverse">
         <div className="mx-auto w-full max-w-6xl px-5 py-16 md:px-8 md:py-24">
           <p className="text-xs font-semibold tracking-[0.16em] text-cyan uppercase">How we build</p>
-          <h2 className="mt-3 max-w-2xl font-display text-4xl font-medium sm:text-5xl">
+          <h2 className="mt-3 max-w-2xl font-studio text-4xl font-medium sm:text-5xl">
             Four stages. Then a decision.
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-on-inverse/75">
@@ -68,7 +68,7 @@ export function StudioHome() {
             {labLoop.map((stage) => (
               <li key={stage.step} className="rounded-2xl border border-on-inverse/15 bg-on-inverse/5 p-5">
                 <span className="font-mono text-xs text-cyan">{stage.step}</span>
-                <h3 className="mt-3 font-display text-2xl">{stage.name}</h3>
+                <h3 className="mt-3 font-studio text-2xl">{stage.name}</h3>
                 <p className="mt-3 text-sm leading-6 text-on-inverse/75">{stage.text}</p>
               </li>
             ))}
@@ -81,7 +81,7 @@ export function StudioHome() {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs font-semibold tracking-[0.16em] text-cyan uppercase">Lab Notes</p>
-              <h2 className="mt-3 font-display text-4xl font-medium text-navy sm:text-5xl">
+              <h2 className="mt-3 font-studio text-4xl font-medium text-navy sm:text-5xl">
                 Building in public.
               </h2>
             </div>
@@ -92,7 +92,7 @@ export function StudioHome() {
           {latest ? (
             <article className="panel mt-8 rounded-2xl p-6 md:p-8">
               <p className="font-mono text-xs text-muted">{formatNoteDate(latest.date)}</p>
-              <h3 className="mt-3 font-display text-3xl text-navy">
+              <h3 className="mt-3 font-studio text-3xl text-navy">
                 <Link href={`/notes/${latest.slug}`} className="hover:underline">
                   {latest.title}
                 </Link>
@@ -113,7 +113,7 @@ export function StudioHome() {
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 py-16 md:grid-cols-12 md:px-8 md:py-24">
           <div className="md:col-span-5">
             <p className="text-xs font-semibold tracking-[0.16em] text-cyan uppercase">Launch list</p>
-            <h2 className="mt-3 font-display text-4xl font-medium text-navy sm:text-5xl">
+            <h2 className="mt-3 font-studio text-4xl font-medium text-navy sm:text-5xl">
               Hear when the next product ships.
             </h2>
             <p className="mt-4 text-base leading-7 text-muted">

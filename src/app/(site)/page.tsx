@@ -7,7 +7,7 @@ import { pageMetadata, site } from "@/lib/site";
 export async function generateMetadata() {
   if (await marketingSiteIsVisible()) {
     return pageMetadata({
-      title: "From research to live products.",
+      title: "Find the opportunity. Build the intelligence. Automate the outcome.",
       description: site.description,
       path: "/",
     });

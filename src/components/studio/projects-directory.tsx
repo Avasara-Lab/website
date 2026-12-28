@@ -29,7 +29,7 @@ export function ProjectsDirectory({
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-semibold tracking-[0.16em] text-cyan uppercase">Projects</p>
-            <h2 className="mt-3 max-w-2xl font-display text-4xl font-medium text-navy sm:text-5xl">
+            <h2 className="mt-3 max-w-2xl font-studio text-4xl font-medium text-navy sm:text-5xl">
               What the lab has shipped.
             </h2>
             <p className="mt-4 max-w-xl text-base leading-7 text-muted">
@@ -90,7 +90,7 @@ export function ProjectCard({ project }: { project: LabProject }) {
           {categoryLabel(project.category)}
         </span>
       </div>
-      <h3 className="mt-4 font-display text-3xl text-navy">{project.name}</h3>
+      <h3 className="mt-4 font-studio text-3xl text-navy">{project.name}</h3>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{project.summary}</p>
       <Link
         href={project.href}
