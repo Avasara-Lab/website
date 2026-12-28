@@ -130,6 +130,10 @@ h4 {
   letter-spacing: -0.03em;
 }
 
+.font-display {
+  font-family: var(--font-newsreader), Newsreader, Georgia, serif;
+}
+
 .lab-grid {
   background-image:
     linear-gradient(to right, color-mix(in srgb, var(--line) 80%, transparent) 1px, transparent 1px),
