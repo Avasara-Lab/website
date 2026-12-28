@@ -85,6 +85,9 @@ Those credentials are for non-production databases only. A fictional demo organi
 ## Pages
 
 - `/` Opportunity Intelligence landing until 16 November 2026, then the studio homepage
+- `/studio` Avasara Lab Studio hub: projects, lab loop, notes preview, and launch list
+- `/notes` Lab Notes
+- `/notes/introducing-the-studio` inaugural studio note
 - `/company` unlinked, noindex copy of the studio homepage while the product landing is public
 - `/services`
 - `/services/ai-agents`
@@ -114,7 +117,7 @@ Copy `.env.example` to `.env.local` and fill in the values. Production values be
 
 Set `NEXT_PUBLIC_SITE_URL` to an absolute origin, including `https://`, before production. Canonical URLs, the sitemap, robots, and social metadata use it. When the variable is unset, those URLs use `https://avasaralab.com`. A hostname without a scheme, including `www.avasaralab.com`, is normalized to that same origin. `www` is not the canonical host. Any other malformed value fails the build.
 
-Public pages and `POST /api/contact` need `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL`. Those routes do not open PostgreSQL and do not call a model or CRM.
+Public pages, `POST /api/contact`, and `POST /api/launch-list` need `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL` for delivery. Those routes do not open PostgreSQL and do not call a model or CRM. In development, a launch-list signup is accepted without those keys and the response says delivery was skipped. Production returns delivery unavailable instead of claiming the signup was stored.
 
 `/login`, `/register`, `/app`, `/api/auth`, and `/api/app` also need `DATABASE_URL` and `BETTER_AUTH_SECRET`. `DATABASE_URL` must be a PostgreSQL connection string. `BETTER_AUTH_URL` must be the origin the browser uses. `/app` reads the database from its layout, so that route fails until both are set. `/login` and `/register` render without the database. Submitting either form calls `/api/auth`, which fails the same way until both are set.
 

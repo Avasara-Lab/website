@@ -96,9 +96,6 @@ export function ProductSiteHeader() {
               {item.label}
             </Link>
           ))}
-          <Link href="/login" className="flex min-h-11 items-center text-base font-semibold text-navy" onClick={() => setOpen(false)}>
-            Sign in
-          </Link>
           <a
             href={opportunity.bookCall}
             className="flex min-h-11 items-center text-base font-semibold text-navy"
