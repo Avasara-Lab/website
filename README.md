@@ -98,6 +98,7 @@ Those credentials are for non-production databases only. A fictional demo organi
 - `/services/workflow-automation`
 - `/products`
 - `/products/feedback-intelligence`
+- `/orderdesk` Avasara OrderDesk offer: 10-day PO-to-ERP pilot for independent US/UK wholesale distributors
 - `/about`
 - `/contact`
 - `/how-it-works`

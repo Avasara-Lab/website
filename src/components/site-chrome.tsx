@@ -12,16 +12,20 @@ function isStudioPath(pathname: string) {
   return pathname === "/studio" || pathname.startsWith("/notes");
 }
 
+function usesMarketingChrome(pathname: string, showMarketing: boolean) {
+  return showMarketing || pathname === "/company" || pathname === "/orderdesk";
+}
+
 export function SiteHeaderSwitch({ showMarketing }: { showMarketing: boolean }) {
   const pathname = usePathname();
   if (isStudioPath(pathname)) return <StudioHeader />;
-  if (showMarketing || pathname === "/company") return <SiteHeader />;
+  if (usesMarketingChrome(pathname, showMarketing)) return <SiteHeader />;
   return <ProductSiteHeader />;
 }
 
 export function SiteFooterSwitch({ showMarketing }: { showMarketing: boolean }) {
   const pathname = usePathname();
   if (isStudioPath(pathname)) return <StudioFooter />;
-  if (showMarketing || pathname === "/company") return <SiteFooter />;
+  if (usesMarketingChrome(pathname, showMarketing)) return <SiteFooter />;
   return <ProductSiteFooter />;
 }
