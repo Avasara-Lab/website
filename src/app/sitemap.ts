@@ -12,6 +12,7 @@ const marketingPaths = [
   ...servicePages.map((page) => `/services/${page.slug}`),
   "/products",
   "/products/feedback-intelligence",
+  "/orderdesk",
   "/about",
   "/contact",
   "/how-it-works",
@@ -24,11 +25,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const marketing = await marketingSiteIsVisible();
   const paths = marketing
     ? marketingPaths
-    : ["/", "/studio", "/notes", "/notes/introducing-the-studio", "/login", "/register"];
+    : ["/", "/studio", "/notes", "/notes/introducing-the-studio", "/orderdesk", "/login", "/register"];
   return paths.map((path) => ({
     url: new URL(path, site.url).toString(),
-    lastModified: marketing ? "2026-12-28" : "2026-11-06",
+    lastModified: marketing ? "2026-12-29" : path === "/orderdesk" ? "2026-12-29" : "2026-11-06",
     changeFrequency: "monthly",
-    priority: path === "/" ? 1 : 0.7,
+    priority: path === "/" ? 1 : path === "/orderdesk" ? 0.8 : 0.7,
   }));
 }

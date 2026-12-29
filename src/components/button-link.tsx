@@ -22,6 +22,14 @@ export function ButtonLink({
   external?: boolean;
 }) {
   const className = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold transition-colors ${variants[variant]}`;
+  if (href.startsWith("mailto:")) {
+    return (
+      <a href={href} className={className}>
+        {children}
+        {arrow ? <ArrowRight className="size-4" aria-hidden="true" /> : null}
+      </a>
+    );
+  }
   if (external) {
     return (
       <a href={href} className={className} target="_blank" rel="noopener noreferrer">
