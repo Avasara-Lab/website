@@ -30,7 +30,7 @@ export function ButtonLink({
       </a>
     );
   }
-  if (external) {
+  if (external || href.startsWith("https://") || href.startsWith("http://")) {
     return (
       <a href={href} className={className} target="_blank" rel="noopener noreferrer">
         {children}

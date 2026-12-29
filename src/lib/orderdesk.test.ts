@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { orderdesk, orderdeskTiers } from "./orderdesk";
 
-test("the demo CTA stays a single mailto with the agreed inbox, cc, and subject", () => {
+test("the demo CTA stays the Calendly booking URL and email stays secondary", () => {
   assert.equal(
     orderdesk.demoCtaHref,
-    "mailto:jaivin@avasaralab.com?cc=theraqeshsuthar@gmail.com&subject=OrderDesk%20demo",
+    "https://calendly.com/theraqeshsuthar/avasara-orderdesk-15-min-demo",
   );
   assert.equal(orderdesk.emailCtaHref, "mailto:jaivin@avasaralab.com");
   assert.equal(orderdesk.contactEmail, "jaivin@avasaralab.com");

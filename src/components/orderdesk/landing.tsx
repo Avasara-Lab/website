@@ -105,7 +105,7 @@ export function OrderDeskLanding() {
               <OrderDeskCtas />
             </div>
             <p className="mt-4 text-sm leading-6 text-muted">
-              15-minute demo by email. Payment is arranged manually when the work starts.
+              Book a 15-minute demo on Calendly. Payment is arranged manually when the work starts.
             </p>
           </div>
           <aside className="panel rounded-xl p-6 lg:col-span-5">

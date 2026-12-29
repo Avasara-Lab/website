@@ -1,14 +1,12 @@
 /**
- * Public OrderDesk offer. Swap `demoCtaHref` when a Calendly (or other)
- * booking URL is ready. Every primary CTA on /orderdesk reads this constant.
+ * Public OrderDesk offer. Every primary CTA on /orderdesk reads `demoCtaHref`.
  */
 export const orderdesk = {
   name: "Avasara OrderDesk",
   path: "/orderdesk",
   contactEmail: "jaivin@avasaralab.com",
   ccEmail: "theraqeshsuthar@gmail.com",
-  demoCtaHref:
-    "mailto:jaivin@avasaralab.com?cc=theraqeshsuthar@gmail.com&subject=OrderDesk%20demo",
+  demoCtaHref: "https://calendly.com/theraqeshsuthar/avasara-orderdesk-15-min-demo",
   demoCtaLabel: "Book a 15-min demo",
   emailCtaHref: "mailto:jaivin@avasaralab.com",
   emailCtaLabel: "Email jaivin@avasaralab.com",
