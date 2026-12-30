@@ -18,6 +18,7 @@ type Fields = {
   challenge: string;
   help: string;
   budget: string;
+  source: string;
 };
 
 type Status = "idle" | "submitting" | "sent" | "failed";
@@ -29,13 +30,23 @@ const empty: Fields = {
   challenge: "",
   help: "",
   budget: "",
+  source: "",
 };
+
+const allowedSource = new Set(["adobe"]);
 
 const allowedHelp = new Set<string>(helpOptions.map((option) => option.value));
 
-export function EnquiryForm({ initialHelp = "" }: { initialHelp?: string }) {
+export function EnquiryForm({
+  initialHelp = "",
+  initialSource = "",
+}: {
+  initialHelp?: string;
+  initialSource?: string;
+}) {
   const help = allowedHelp.has(initialHelp) ? initialHelp : "";
-  const [fields, setFields] = useState<Fields>({ ...empty, help });
+  const source = allowedSource.has(initialSource) ? initialSource : "";
+  const [fields, setFields] = useState<Fields>({ ...empty, help, source });
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
@@ -106,7 +117,7 @@ export function EnquiryForm({ initialHelp = "" }: { initialHelp?: string }) {
         <button
           type="button"
           onClick={() => {
-            setFields({ ...empty, help });
+            setFields({ ...empty, help, source });
             setCompanyWebsite("");
             setStatus("idle");
           }}
@@ -139,6 +150,7 @@ export function EnquiryForm({ initialHelp = "" }: { initialHelp?: string }) {
           onChange={(event) => setCompanyWebsite(event.target.value)}
         />
       </div>
+      {source ? <input type="hidden" name="source" value={source} /> : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           id="name"
@@ -239,8 +251,10 @@ export function EnquiryForm({ initialHelp = "" }: { initialHelp?: string }) {
 }
 
 export function EnquiryFormGate() {
-  const requested = useSearchParams().get("help") ?? "";
-  return <EnquiryForm key={requested} initialHelp={requested} />;
+  const params = useSearchParams();
+  const requested = params.get("help") ?? "";
+  const source = params.get("source") ?? "";
+  return <EnquiryForm key={`${requested}:${source}`} initialHelp={requested} initialSource={source} />;
 }
 
 function Field({

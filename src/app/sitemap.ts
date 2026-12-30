@@ -13,6 +13,7 @@ const marketingPaths = [
   "/products",
   "/products/feedback-intelligence",
   "/orderdesk",
+  "/adobe",
   "/about",
   "/contact",
   "/how-it-works",
@@ -25,11 +26,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const marketing = await marketingSiteIsVisible();
   const paths = marketing
     ? marketingPaths
-    : ["/", "/studio", "/notes", "/notes/introducing-the-studio", "/orderdesk", "/login", "/register"];
+    : ["/", "/studio", "/notes", "/notes/introducing-the-studio", "/orderdesk", "/adobe", "/login", "/register"];
   return paths.map((path) => ({
     url: new URL(path, site.url).toString(),
-    lastModified: marketing ? "2026-12-29" : path === "/orderdesk" ? "2026-12-29" : "2026-11-06",
+    lastModified:
+      path === "/adobe"
+        ? "2026-12-30"
+        : marketing
+          ? "2026-12-29"
+          : path === "/orderdesk"
+            ? "2026-12-29"
+            : "2026-11-06",
     changeFrequency: "monthly",
-    priority: path === "/" ? 1 : path === "/orderdesk" ? 0.8 : 0.7,
+    priority: path === "/" ? 1 : path === "/orderdesk" || path === "/adobe" ? 0.8 : 0.7,
   }));
 }

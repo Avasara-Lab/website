@@ -25,7 +25,7 @@ export const deliveryMessages = {
 
 const knownMessages = new Set<string>(Object.values(deliveryMessages));
 
-export type EnquiryField = "name" | "email" | "company" | "challenge" | "help" | "budget";
+export type EnquiryField = "name" | "email" | "company" | "challenge" | "help" | "budget" | "source";
 
 export type FieldErrors = Partial<Record<EnquiryField, string>>;
 
@@ -38,6 +38,8 @@ export type Enquiry = {
   helpLabel: string;
   budget: string;
   budgetLabel: string;
+  source: string;
+  sourceLabel: string;
 };
 
 export type EnquiryParseResult =
@@ -49,6 +51,8 @@ const helpLabels = new Map<string, string>(helpOptions.map((option) => [option.v
 const budgetLabels = new Map<string, string>(
   budgetOptions.map((option) => [option.value, option.label]),
 );
+
+const sourceLabels = new Map<string, string>([["adobe", "Adobe services"]]);
 
 const emailPattern = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 
@@ -99,6 +103,7 @@ export function parseEnquiry(input: unknown): EnquiryParseResult {
   const challenge = inspectChallenge(record.challenge);
   const help = inspectLine(record.help, 40);
   const budgetRaw = record.budget;
+  const sourceRaw = record.source;
 
   if (!name.ok || name.value.length < 2) {
     fields.name =
@@ -142,6 +147,18 @@ export function parseEnquiry(input: unknown): EnquiryParseResult {
     fields.budget = "Select a budget range, or leave it blank.";
   }
 
+  let source = "";
+  if (typeof sourceRaw === "string" && sourceRaw.trim().length > 0) {
+    const normalizedSource = sourceRaw.trim();
+    if (!sourceLabels.has(normalizedSource) || normalizedSource.length > 40) {
+      fields.source = "Unknown enquiry source.";
+    } else {
+      source = normalizedSource;
+    }
+  } else if (sourceRaw !== undefined && sourceRaw !== null && sourceRaw !== "") {
+    fields.source = "Unknown enquiry source.";
+  }
+
   if (
     Object.keys(fields).length > 0 ||
     !name.ok ||
@@ -164,12 +181,17 @@ export function parseEnquiry(input: unknown): EnquiryParseResult {
       helpLabel: helpLabels.get(help.value) as string,
       budget,
       budgetLabel: budget ? (budgetLabels.get(budget) as string) : "Not provided",
+      source,
+      sourceLabel: source ? (sourceLabels.get(source) as string) : "",
     },
   };
 }
 
-export function enquirySubject(company: string): string {
-  const clean = company.replace(/[\r\n]+/g, " ").slice(0, 80);
+export function enquirySubject(enquiry: Enquiry): string {
+  const clean = enquiry.company.replace(/[\r\n]+/g, " ").slice(0, 80);
+  if (enquiry.source === "adobe") {
+    return `Adobe services enquiry from ${clean}`;
+  }
   return `Avasara Lab enquiry from ${clean}`;
 }
 
@@ -182,6 +204,7 @@ export function enquiryText(enquiry: Enquiry, submittedAt: string): string {
     `Company: ${enquiry.company}`,
     `Help requested: ${enquiry.helpLabel}`,
     `Approximate budget: ${enquiry.budgetLabel}`,
+    ...(enquiry.sourceLabel ? [`Source: ${enquiry.sourceLabel}`] : []),
     `Submitted: ${submittedAt}`,
     "",
     "Business challenge:",

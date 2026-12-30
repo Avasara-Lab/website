@@ -102,6 +102,44 @@ test("honeypot submissions do not send email", async () => {
   assert.equal(deliveryOutcome(response.status, body).type, "failed");
 });
 
+test("an adobe source tags the enquiry subject and body", async () => {
+  const sent: Array<{ subject: string; text: string }> = [];
+  const mailer = createResendMailer(
+    { apiKey: "re_test_key", to: "leads@avasara.example", from: "enquiries@avasara.example" },
+    {
+      emails: {
+        async send(payload) {
+          sent.push({ subject: payload.subject, text: payload.text });
+          return { data: { id: "email_adobe" }, error: null };
+        },
+      },
+    },
+  );
+  const response = await handleContactRequest(
+    request({ ...valid, help: "adobe", source: "adobe" }),
+    { limiter: allowingLimiter(), mailer },
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.delivered, true);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]?.subject, "Adobe services enquiry from Northwind");
+  assert.match(sent[0]?.text ?? "", /Source: Adobe services/);
+  assert.match(sent[0]?.text ?? "", /Help requested: Adobe Experience Cloud services/);
+});
+
+test("an unknown enquiry source is rejected", async () => {
+  let calls = 0;
+  const response = await handleContactRequest(request({ ...valid, source: "partner-portal" }), {
+    limiter: allowingLimiter(),
+    mailer: { async send() { calls += 1; return { id: "should-not-send" }; } },
+  });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.fields.source, "Unknown enquiry source.");
+  assert.equal(calls, 0);
+});
+
 test("a visitor cannot choose the recipient", async () => {
   const sent: Array<{ replyTo: string; to: string[] }> = [];
   const config: MailConfig = {
