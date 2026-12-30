@@ -103,7 +103,7 @@ export function createResendMailer(config: MailConfig, client?: ResendLike): Mai
       return sender.send({
         to: config.to,
         replyTo: enquiry.email,
-        subject: enquirySubject(enquiry.company),
+        subject: enquirySubject(enquiry),
         text: enquiryText(enquiry, submittedAt),
       });
     },

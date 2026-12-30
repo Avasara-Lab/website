@@ -235,6 +235,7 @@ export const helpOptions = [
   { value: "intelligence", label: "Data, feedback, and decision intelligence" },
   { value: "strategy", label: "AI strategy and opportunity audit" },
   { value: "product", label: "Feedback Intelligence direction" },
+  { value: "adobe", label: "Adobe Experience Cloud services" },
   { value: "unsure", label: "Not sure yet" },
 ] as const;
 

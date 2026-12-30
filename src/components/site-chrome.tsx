@@ -13,7 +13,12 @@ function isStudioPath(pathname: string) {
 }
 
 function usesMarketingChrome(pathname: string, showMarketing: boolean) {
-  return showMarketing || pathname === "/company" || pathname === "/orderdesk";
+  return (
+    showMarketing ||
+    pathname === "/company" ||
+    pathname === "/orderdesk" ||
+    pathname === "/adobe"
+  );
 }
 
 export function SiteHeaderSwitch({ showMarketing }: { showMarketing: boolean }) {

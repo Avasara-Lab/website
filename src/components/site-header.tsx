@@ -11,6 +11,7 @@ import { site } from "@/lib/site";
 
 const links = [
   { href: "/products", label: "Products" },
+  { href: "/adobe", label: "Adobe" },
   { href: "/orderdesk", label: "OrderDesk" },
   { href: "/about", label: "About" },
   { href: "/#how-we-work", label: "Approach" },
