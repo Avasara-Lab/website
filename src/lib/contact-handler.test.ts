@@ -202,7 +202,16 @@ test("a visitor cannot choose the recipient", async () => {
 test("provider errors do not report delivery", async () => {
   const mailer = createResendMailer(
     { apiKey: "re_test_key", to: "leads@avasara.example", from: "enquiries@avasara.example" },
-    { emails: { async send() { return { data: null, error: { message: "Invalid API key" } }; } } },
+    {
+      emails: {
+        async send() {
+          return {
+            data: null,
+            error: { message: "Invalid API key", name: "invalid_api_key", statusCode: 401 },
+          };
+        },
+      },
+    },
   );
   const response = await handleContactRequest(request(valid), {
     limiter: allowingLimiter(),
@@ -212,6 +221,8 @@ test("provider errors do not report delivery", async () => {
   assert.equal(response.status, 502);
   assert.equal(body.delivered, false);
   assert.equal(body.message, deliveryMessages.failed);
+  assert.deepEqual(body.reason, { name: "invalid_api_key", statusCode: 401 });
+  assert.equal("message" in (body.reason ?? {}), false);
 });
 
 test("network errors do not report delivery", async () => {

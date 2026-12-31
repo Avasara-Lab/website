@@ -56,6 +56,7 @@ const sourceLabels = new Map<string, string>([
   ["adobe", "Adobe services"],
   ["blog-hidden-cost-manual-po-entry-erp", "Blog: hidden cost of manual PO entry"],
   ["blog-ajo-offer-decisioning-implementation-checklist", "Blog: AJO offer decisioning checklist"],
+  ["orderdesk", "OrderDesk"],
 ]);
 
 const emailPattern = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
@@ -195,6 +196,9 @@ export function enquirySubject(enquiry: Enquiry): string {
   const clean = enquiry.company.replace(/[\r\n]+/g, " ").slice(0, 80);
   if (enquiry.source === "adobe") {
     return `Adobe services enquiry from ${clean}`;
+  }
+  if (enquiry.source === "orderdesk") {
+    return `OrderDesk enquiry from ${clean}`;
   }
   if (enquiry.source.startsWith("blog-")) {
     return `Blog enquiry from ${clean}`;

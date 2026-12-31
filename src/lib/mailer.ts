@@ -35,27 +35,60 @@ type ResendPayload = {
   text: string;
 };
 
+export type ResendErrorLike = {
+  message?: string;
+  name?: string;
+  statusCode?: number | null;
+};
+
 type ResendLike = {
   emails: {
     send: (payload: ResendPayload) => Promise<{
       data: { id: string } | null;
-      error: { message: string } | null;
+      error: ResendErrorLike | null;
     }>;
   };
 };
+
+export const verifiedFromAddress = "Avasara Lab <hello@avasaralab.com>";
+
+export type DeliveryReason = {
+  name: string;
+  statusCode: number | null;
+};
+
+export class ResendSendError extends Error {
+  readonly reason: DeliveryReason;
+
+  constructor(error: ResendErrorLike | null, fallbackName = "unknown") {
+    super(error?.message ?? "Resend did not return a message id");
+    this.name = "ResendSendError";
+    this.reason = {
+      name: typeof error?.name === "string" && error.name ? error.name : fallbackName,
+      statusCode: typeof error?.statusCode === "number" ? error.statusCode : null,
+    };
+  }
+}
+
+export function resolveFromAddress(raw: string | undefined): string {
+  const from = raw?.trim() ?? "";
+  const address = extractEmailAddress(from)?.toLowerCase() ?? "";
+  if (from && !from.includes(",") && address.endsWith("@avasaralab.com")) {
+    return from;
+  }
+  return verifiedFromAddress;
+}
 
 export function readMailConfig(
   env: Record<string, string | undefined> = process.env,
 ): MailConfig | null {
   const apiKey = env.RESEND_API_KEY?.trim() ?? "";
   const to = env.CONTACT_TO_EMAIL?.trim() ?? "";
-  const from = env.CONTACT_FROM_EMAIL?.trim() ?? "";
   if (!apiKey || apiKey.length > 200) return null;
   if (!to || to.includes(",") || !extractEmailAddress(to) || to !== extractEmailAddress(to)) {
     return null;
   }
-  if (!from || from.includes(",") || !extractEmailAddress(from)) return null;
-  return { apiKey, to, from };
+  return { apiKey, to, from: resolveFromAddress(env.CONTACT_FROM_EMAIL) };
 }
 
 /** Sender for mail that is not a contact enquiry. `CONTACT_TO_EMAIL` is not required. */
@@ -63,10 +96,8 @@ export function readSenderConfig(
   env: Record<string, string | undefined> = process.env,
 ): { apiKey: string; from: string } | null {
   const apiKey = env.RESEND_API_KEY?.trim() ?? "";
-  const from = env.CONTACT_FROM_EMAIL?.trim() ?? "";
   if (!apiKey || apiKey.length > 200) return null;
-  if (!from || from.includes(",") || !extractEmailAddress(from)) return null;
-  return { apiKey, from };
+  return { apiKey, from: resolveFromAddress(env.CONTACT_FROM_EMAIL) };
 }
 
 export function createResendSender(
@@ -89,7 +120,8 @@ export function createResendSender(
       if (message.replyTo) payload.replyTo = message.replyTo;
       const { data, error } = await resend.emails.send(payload);
       if (error || !data?.id) {
-        throw new Error(error?.message ?? "Resend did not return a message id");
+        console.error("Resend send failed", error ?? { message: "Resend did not return a message id" });
+        throw new ResendSendError(error, error ? "unknown" : "missing_message_id");
       }
       return { id: data.id };
     },

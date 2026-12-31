@@ -67,6 +67,8 @@ export function SiteHeader() {
   const panelId = useId();
   const servicesMenuId = useId();
   const productsMenuId = useId();
+  const contactHref =
+    pathname === "/orderdesk" ? "/contact?help=automation&source=orderdesk" : "/contact";
 
   useEffect(() => {
     if (!open && !servicesOpen && !productsOpen) return;
@@ -203,7 +205,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <Link
-            href="/contact"
+            href={contactHref}
             className="hidden min-h-10 items-center rounded-lg bg-btn px-4 text-sm font-semibold text-on-btn hover:bg-btn-hover lg:inline-flex"
           >
             Discuss Your Project
@@ -250,7 +252,7 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
-          <Link href="/contact" className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-btn px-4 text-sm font-semibold text-on-btn">
+          <Link href={contactHref} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-btn px-4 text-sm font-semibold text-on-btn">
             Discuss Your Project
           </Link>
         </div>

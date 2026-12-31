@@ -4,7 +4,7 @@ import {
   parseEnquiry,
   type Enquiry,
 } from "./enquiry";
-import type { Mailer } from "./mailer";
+import { ResendSendError, type DeliveryReason, type Mailer } from "./mailer";
 import { clientRateKey, type RateLimiter } from "./rate-limit";
 
 export type ContactDeps = {
@@ -79,14 +79,29 @@ export async function handleContactRequest(
   try {
     const result = await deps.mailer.send(parsed.enquiry, submittedAt);
     if (!result.id) {
-      return json({ delivered: false, error: "delivery", message: deliveryMessages.failed }, 502);
+      return json(
+        {
+          delivered: false,
+          error: "delivery",
+          message: deliveryMessages.failed,
+          reason: { name: "missing_message_id", statusCode: null },
+        },
+        502,
+      );
     }
     console.info(`contact enquiry accepted by email provider id=${result.id}`);
     return json({ delivered: true }, 200);
   } catch (error) {
-    const detail = error instanceof Error ? error.message : "unknown delivery error";
-    console.error(`contact enquiry delivery failed: ${detail}`);
-    return json({ delivered: false, error: "delivery", message: deliveryMessages.failed }, 502);
+    console.error("contact enquiry delivery failed", error);
+    return json(
+      {
+        delivered: false,
+        error: "delivery",
+        message: deliveryMessages.failed,
+        reason: deliveryReason(error),
+      },
+      502,
+    );
   }
 }
 
@@ -112,6 +127,11 @@ async function readLimitedBody(request: Request): Promise<string | null> {
     offset += chunk.byteLength;
   }
   return new TextDecoder().decode(body);
+}
+
+function deliveryReason(error: unknown): DeliveryReason {
+  if (error instanceof ResendSendError) return error.reason;
+  return { name: "unknown", statusCode: null };
 }
 
 function json(body: unknown, status: number, extraHeaders?: Record<string, string>) {

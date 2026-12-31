@@ -3,14 +3,27 @@ import { test } from "node:test";
 import { createResendSender, readSenderConfig } from "@/lib/mailer";
 import { INVITE_EMAIL_NOTES, invitationMessage, inviteOrigin } from "@/server/modules/organizations/invite-mail";
 
-test("invitation mail needs the Resend key and the verified sender", () => {
-  assert.equal(readSenderConfig({ RESEND_API_KEY: "", CONTACT_FROM_EMAIL: "Avasara Lab <hello@example.com>" }), null);
-  assert.equal(readSenderConfig({ RESEND_API_KEY: "re_test", CONTACT_FROM_EMAIL: "" }), null);
-  assert.equal(readSenderConfig({ RESEND_API_KEY: "re_test", CONTACT_FROM_EMAIL: "not-an-email" }), null);
+test("invitation mail needs the Resend key and falls back to the verified sender", () => {
+  assert.equal(readSenderConfig({ RESEND_API_KEY: "", CONTACT_FROM_EMAIL: "Avasara Lab <hello@avasaralab.com>" }), null);
+  assert.deepEqual(readSenderConfig({ RESEND_API_KEY: "re_test", CONTACT_FROM_EMAIL: "" }), {
+    apiKey: "re_test",
+    from: "Avasara Lab <hello@avasaralab.com>",
+  });
+  assert.deepEqual(readSenderConfig({ RESEND_API_KEY: "re_test", CONTACT_FROM_EMAIL: "not-an-email" }), {
+    apiKey: "re_test",
+    from: "Avasara Lab <hello@avasaralab.com>",
+  });
   assert.deepEqual(readSenderConfig({ RESEND_API_KEY: " re_test ", CONTACT_FROM_EMAIL: "Avasara Lab <hello@example.com>" }), {
     apiKey: "re_test",
-    from: "Avasara Lab <hello@example.com>",
+    from: "Avasara Lab <hello@avasaralab.com>",
   });
+  assert.deepEqual(
+    readSenderConfig({ RESEND_API_KEY: "re_test", CONTACT_FROM_EMAIL: "Avasara Lab <hello@avasaralab.com>" }),
+    {
+      apiKey: "re_test",
+      from: "Avasara Lab <hello@avasaralab.com>",
+    },
+  );
 });
 
 test("the invitation message keeps the one-time link and names one organization", () => {
@@ -54,5 +67,8 @@ test("the Resend sender addresses the invited person and requires a message id",
     { apiKey: "re_test", from: "hello@example.com" },
     { emails: { async send() { return { data: null, error: { message: "Invalid API key" } }; } } },
   );
-  await assert.rejects(() => failing.send({ to: "member@example.com", subject: "Invite", text: "Link" }), /Invalid API key/);
+  await assert.rejects(
+    () => failing.send({ to: "member@example.com", subject: "Invite", text: "Link" }),
+    /Invalid API key/,
+  );
 });

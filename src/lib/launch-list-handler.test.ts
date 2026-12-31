@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { handleLaunchListRequest } from "./launch-list-handler";
 import { launchListMessages, launchListOutcome, parseLaunchListSignup } from "./launch-list";
+import { ResendSendError } from "./mailer";
 import { createMemoryRateLimiter, type RateLimiter } from "./rate-limit";
 
 function request(body: unknown, headers: Record<string, string> = {}) {
@@ -98,13 +99,19 @@ test("a provider error does not claim the signup was stored", async () => {
     limiter: allowingLimiter(),
     mailer: {
       async send() {
-        throw new Error("provider down");
+        throw new ResendSendError({
+          message: "The domain is not verified",
+          name: "validation_error",
+          statusCode: 403,
+        });
       },
     },
   });
   const body = await response.json();
   assert.equal(response.status, 502);
   assert.equal(body.subscribed, false);
+  assert.deepEqual(body.reason, { name: "validation_error", statusCode: 403 });
+  assert.equal(JSON.stringify(body).includes("domain is not verified"), false);
 });
 
 test("parseLaunchListSignup normalizes a valid address", () => {

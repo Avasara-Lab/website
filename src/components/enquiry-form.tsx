@@ -35,7 +35,7 @@ const empty: Fields = {
 };
 
 function isAllowedSource(value: string) {
-  return value === "adobe" || isBlogContactSource(value);
+  return value === "adobe" || value === "orderdesk" || isBlogContactSource(value);
 }
 
 const allowedHelp = new Set<string>(helpOptions.map((option) => option.value));
