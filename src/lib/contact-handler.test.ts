@@ -128,6 +128,30 @@ test("an adobe source tags the enquiry subject and body", async () => {
   assert.match(sent[0]?.text ?? "", /Help requested: Adobe Experience Cloud services/);
 });
 
+test("a blog source tags the enquiry subject and body", async () => {
+  const sent: Array<{ subject: string; text: string }> = [];
+  const mailer = createResendMailer(
+    { apiKey: "re_test_key", to: "leads@avasara.example", from: "enquiries@avasara.example" },
+    {
+      emails: {
+        async send(payload) {
+          sent.push({ subject: payload.subject, text: payload.text });
+          return { data: { id: "email_blog" }, error: null };
+        },
+      },
+    },
+  );
+  const response = await handleContactRequest(
+    request({ ...valid, source: "blog-ajo-offer-decisioning-implementation-checklist" }),
+    { limiter: allowingLimiter(), mailer },
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.delivered, true);
+  assert.equal(sent[0]?.subject, "Blog enquiry from Northwind");
+  assert.match(sent[0]?.text ?? "", /Source: Blog: AJO offer decisioning checklist/);
+});
+
 test("an unknown enquiry source is rejected", async () => {
   let calls = 0;
   const response = await handleContactRequest(request({ ...valid, source: "partner-portal" }), {

@@ -52,7 +52,11 @@ const budgetLabels = new Map<string, string>(
   budgetOptions.map((option) => [option.value, option.label]),
 );
 
-const sourceLabels = new Map<string, string>([["adobe", "Adobe services"]]);
+const sourceLabels = new Map<string, string>([
+  ["adobe", "Adobe services"],
+  ["blog-hidden-cost-manual-po-entry-erp", "Blog: hidden cost of manual PO entry"],
+  ["blog-ajo-offer-decisioning-implementation-checklist", "Blog: AJO offer decisioning checklist"],
+]);
 
 const emailPattern = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 
@@ -150,7 +154,7 @@ export function parseEnquiry(input: unknown): EnquiryParseResult {
   let source = "";
   if (typeof sourceRaw === "string" && sourceRaw.trim().length > 0) {
     const normalizedSource = sourceRaw.trim();
-    if (!sourceLabels.has(normalizedSource) || normalizedSource.length > 40) {
+    if (!sourceLabels.has(normalizedSource) || normalizedSource.length > 80) {
       fields.source = "Unknown enquiry source.";
     } else {
       source = normalizedSource;
@@ -191,6 +195,9 @@ export function enquirySubject(enquiry: Enquiry): string {
   const clean = enquiry.company.replace(/[\r\n]+/g, " ").slice(0, 80);
   if (enquiry.source === "adobe") {
     return `Adobe services enquiry from ${clean}`;
+  }
+  if (enquiry.source.startsWith("blog-")) {
+    return `Blog enquiry from ${clean}`;
   }
   return `Avasara Lab enquiry from ${clean}`;
 }
