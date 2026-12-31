@@ -10,6 +10,7 @@ import { serviceCategories } from "@/lib/services-catalog";
 import { site } from "@/lib/site";
 
 const links = [
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
   { href: "/#how-we-work", label: "Approach" },
 ];

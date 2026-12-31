@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { isBlogContactSource } from "@/lib/blog-sources";
 import { budgetOptions, helpOptions } from "@/lib/content";
 import {
   deliveryMessages,
@@ -33,7 +34,9 @@ const empty: Fields = {
   source: "",
 };
 
-const allowedSource = new Set(["adobe"]);
+function isAllowedSource(value: string) {
+  return value === "adobe" || isBlogContactSource(value);
+}
 
 const allowedHelp = new Set<string>(helpOptions.map((option) => option.value));
 
@@ -45,7 +48,7 @@ export function EnquiryForm({
   initialSource?: string;
 }) {
   const help = allowedHelp.has(initialHelp) ? initialHelp : "";
-  const source = allowedSource.has(initialSource) ? initialSource : "";
+  const source = isAllowedSource(initialSource) ? initialSource : "";
   const [fields, setFields] = useState<Fields>({ ...empty, help, source });
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});

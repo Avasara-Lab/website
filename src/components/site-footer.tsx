@@ -43,6 +43,7 @@ export function SiteFooter() {
             <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/products">Products</Link></li>
             <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/adobe">Adobe services</Link></li>
             <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/orderdesk">OrderDesk</Link></li>
+            <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/blog">Blog</Link></li>
             <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/about">About</Link></li>
             <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/contact">Contact</Link></li>
             <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/how-it-works">How it works</Link></li>
