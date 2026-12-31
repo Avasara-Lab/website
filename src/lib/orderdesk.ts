@@ -8,8 +8,8 @@ export const orderdesk = {
   ccEmail: "theraqeshsuthar@gmail.com",
   demoCtaHref: "https://calendly.com/theraqeshsuthar/avasara-orderdesk-15-min-demo",
   demoCtaLabel: "Book a 15-min demo",
-  emailCtaHref: "mailto:jaivin@avasaralab.com",
-  emailCtaLabel: "Email jaivin@avasaralab.com",
+  emailCtaHref: "/contact?help=automation&source=orderdesk",
+  emailCtaLabel: "Discuss Your Project",
   title: "Stop re-keying emailed contractor POs into your ERP",
   description:
     "Avasara OrderDesk is a fixed-price 10-day PO-to-ERP automation sprint for independent US and UK wholesale distributors. Pilot from $1,500, with a 50-PO accuracy guarantee.",

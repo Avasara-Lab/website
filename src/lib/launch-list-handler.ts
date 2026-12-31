@@ -5,6 +5,7 @@ import {
   launchListText,
   parseLaunchListSignup,
 } from "./launch-list";
+import { ResendSendError, type DeliveryReason } from "./mailer";
 import { clientRateKey, type RateLimiter } from "./rate-limit";
 
 export type LaunchListMailer = {
@@ -93,14 +94,29 @@ export async function handleLaunchListRequest(
   try {
     const result = await deps.mailer.send(parsed.signup.email, submittedAt);
     if (!result.id) {
-      return json({ subscribed: false, error: "delivery", message: launchListMessages.failed }, 502);
+      return json(
+        {
+          subscribed: false,
+          error: "delivery",
+          message: launchListMessages.failed,
+          reason: { name: "missing_message_id", statusCode: null },
+        },
+        502,
+      );
     }
     console.info(`launch list signup accepted by email provider id=${result.id}`);
     return json({ subscribed: true }, 200);
   } catch (error) {
-    const detail = error instanceof Error ? error.message : "unknown delivery error";
-    console.error(`launch list delivery failed: ${detail}`);
-    return json({ subscribed: false, error: "delivery", message: launchListMessages.failed }, 502);
+    console.error("launch list delivery failed", error);
+    return json(
+      {
+        subscribed: false,
+        error: "delivery",
+        message: launchListMessages.failed,
+        reason: deliveryReason(error),
+      },
+      502,
+    );
   }
 }
 
@@ -126,6 +142,11 @@ async function readLimitedBody(request: Request): Promise<string | null> {
     offset += chunk.byteLength;
   }
   return new TextDecoder().decode(body);
+}
+
+function deliveryReason(error: unknown): DeliveryReason {
+  if (error instanceof ResendSendError) return error.reason;
+  return { name: "unknown", statusCode: null };
 }
 
 function json(body: unknown, status: number, extraHeaders?: Record<string, string>) {
