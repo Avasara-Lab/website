@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { site } from "@/lib/site";
 
 export function StudioFooter() {
   return (
@@ -9,6 +10,9 @@ export function StudioFooter() {
           <p className="mt-3 max-w-md text-sm leading-6 text-on-inverse/75">
             A solo-founder product lab. Tools, software, agents, and bots move from research to live
             products under one roof.
+          </p>
+          <p className="mt-3 text-xs leading-5 text-on-inverse/60">
+            {site.name} · {site.addressLine}
           </p>
         </div>
         <div className="md:col-span-3">

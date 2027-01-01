@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { opportunity } from "@/lib/opportunity";
+import { site } from "@/lib/site";
 
 const links = [
   { href: "/#how", label: "How it works" },
@@ -18,6 +19,9 @@ export function ProductSiteFooter() {
         <div className="max-w-sm">
           <p className="text-lg font-semibold">Avasara Lab</p>
           <p className="mt-2 text-sm leading-6 text-on-inverse/75">{opportunity.description}</p>
+          <p className="mt-3 text-xs leading-5 text-on-inverse/60">
+            {site.name} · {site.addressLine}
+          </p>
         </div>
         <nav aria-label="Footer">
           <ul className="grid gap-1 sm:grid-cols-2 sm:gap-x-10">

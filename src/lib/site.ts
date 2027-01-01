@@ -7,6 +7,13 @@ export const site = {
   description:
     "We help ambitious businesses turn operational challenges, customer signals, and disconnected workflows into intelligent software, AI-powered automation, and measurable business improvements.",
   url: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
+  addressLine: "No. 39/7-1, 7th Main, Indiranagar, Bengaluru 560038, India",
+  postalAddress: {
+    streetAddress: "No. 39/7-1, 7th Main, Indiranagar",
+    addressLocality: "Bengaluru",
+    postalCode: "560038",
+    addressCountry: "IN",
+  },
 } as const;
 
 export const nav = [
