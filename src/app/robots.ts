@@ -16,6 +16,8 @@ export default function robots(): MetadataRoute.Robots {
         "/invite",
         "/book/cancel",
         "/book/reschedule",
+        "/vela",
+        "/vela/",
       ],
     },
     sitemap: new URL("/sitemap.xml", site.url).toString(),

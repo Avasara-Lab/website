@@ -286,7 +286,7 @@ Do not remove the current `avasaralab.com` website to make room for this app unt
 
 Server-only names: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `ENQUIRY_CC_EMAIL`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `MODEL_API_KEY`, `META_API_BASE_URL`, `REDIS_URL`, `VELA_ORIGIN`, and the `R2_*` keys. They are read in server modules. They are not `NEXT_PUBLIC_` variables.
 
-`VELA_ORIGIN` is the public origin of the separate Vela app, with no trailing slash and no `/vela` suffix. When it is set, Next.js proxies `https://avasaralab.com/vela` to `${VELA_ORIGIN}/vela`. Leave it unset until that origin exists. `/book` and `/admin/scheduling` are unchanged.
+`VELA_ORIGIN` is the public origin of the separate Vela app, with no trailing slash and no `/vela` suffix. When it is unset, the site proxies `/vela` to `https://vela-by-avasaralab.apps.grok.bot/vela`. Set it to override that origin. The site does not link to Vela. `/book` and `/admin/scheduling` are unchanged.
 
 ### Smoke checklist
 

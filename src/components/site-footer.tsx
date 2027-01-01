@@ -44,7 +44,6 @@ export function SiteFooter() {
           <p className="text-xs font-semibold tracking-[0.14em] text-on-inverse/60 uppercase">Company</p>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/products">Products</Link></li>
-            <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/vela">Vela</Link></li>
             <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/adobe">Adobe services</Link></li>
             <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/orderdesk">OrderDesk</Link></li>
             <li><Link className="text-on-inverse/80 hover:text-on-inverse" href="/blog">Blog</Link></li>
