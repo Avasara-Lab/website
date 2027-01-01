@@ -36,6 +36,7 @@ const emptyForm = {
   bookingWindowDays: 30,
   maxBookingsPerDay: "",
   collectCompany: true,
+  companyRequired: false,
   collectNotes: true,
   active: true,
   availability: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, startTime: "19:00", endTime: "01:00" })),
@@ -103,6 +104,7 @@ export function AdminSchedulingApp() {
       bookingWindowDays: payload.event.bookingWindowDays,
       maxBookingsPerDay: payload.event.maxBookingsPerDay ?? "",
       collectCompany: payload.event.collectCompany,
+      companyRequired: Boolean(payload.event.companyRequired),
       collectNotes: payload.event.collectNotes,
       active: payload.event.active,
       availability: payload.windows.map((window: { weekday: number; startTime: string; endTime: string }) => ({
@@ -222,6 +224,10 @@ export function AdminSchedulingApp() {
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={form.collectCompany} onChange={(event) => setForm({ ...form, collectCompany: event.target.checked })} />
             Ask for company
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={form.companyRequired} onChange={(event) => setForm({ ...form, companyRequired: event.target.checked })} />
+            Require company
           </label>
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={form.collectNotes} onChange={(event) => setForm({ ...form, collectNotes: event.target.checked })} />

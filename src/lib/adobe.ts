@@ -7,7 +7,8 @@ export const adobe = {
   path: "/adobe",
   contactEmail: "jaivin@avasaralab.com",
   enquiryHref: "/contact?help=adobe&source=adobe",
-  enquiryCtaLabel: "Book a discovery call",
+  bookHref: "/book/adobe-intro",
+  enquiryCtaLabel: "Book a 20-minute intro",
   requirementCtaLabel: "Tell us your requirement",
   emailCtaHref:
     "mailto:jaivin@avasaralab.com?subject=Adobe%20services%20enquiry",

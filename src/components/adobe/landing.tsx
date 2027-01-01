@@ -14,7 +14,7 @@ import {
 function AdobeCtas({ inverse = false }: { inverse?: boolean }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-      <ButtonLink href={adobe.enquiryHref} variant={inverse ? "inverse" : "primary"} arrow>
+      <ButtonLink href={adobe.bookHref} variant={inverse ? "inverse" : "primary"} arrow>
         {adobe.enquiryCtaLabel}
       </ButtonLink>
       <ButtonLink href={adobe.enquiryHref} variant={inverse ? "ghost" : "secondary"}>
@@ -43,7 +43,7 @@ export function AdobeLanding() {
               <AdobeCtas />
             </div>
             <p className="mt-4 text-sm leading-6 text-muted">
-              Discovery calls start from the enquiry form. You can also email {adobe.contactEmail} with
+              Intro calls are booked at {adobe.bookHref}. You can also email {adobe.contactEmail} with
               the subject “Adobe services enquiry”.
             </p>
           </div>
@@ -178,7 +178,7 @@ export function AdobeLanding() {
               Tell us the Adobe requirement.
             </h2>
             <p className="mt-4 text-base leading-7 text-on-inverse/80">
-              Book a discovery call or send the requirement. We reply from the Avasara Lab inbox after
+              Book a 20-minute intro or send the requirement. We reply from the Avasara Lab inbox after
               the enquiry is accepted.
             </p>
           </div>

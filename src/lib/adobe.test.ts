@@ -20,8 +20,10 @@ const published = JSON.stringify({
   adobeSteps,
 });
 
-test("Adobe CTAs use the contact form with an adobe source, not OrderDesk Calendly", () => {
+test("Adobe CTAs use the intro booking page and keep the contact form secondary", () => {
   assert.equal(adobe.path, "/adobe");
+  assert.equal(adobe.bookHref, "/book/adobe-intro");
+  assert.equal(adobe.enquiryCtaLabel, "Book a 20-minute intro");
   assert.equal(adobe.enquiryHref, "/contact?help=adobe&source=adobe");
   assert.equal(adobe.contactEmail, "jaivin@avasaralab.com");
   assert.match(adobe.emailCtaHref, /^mailto:jaivin@avasaralab\.com/);

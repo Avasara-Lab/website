@@ -10,6 +10,7 @@ type EventInfo = {
   locationType: string;
   timezone: string;
   collectCompany: boolean;
+  companyRequired: boolean;
   collectNotes: boolean;
 };
 
@@ -249,7 +250,12 @@ export function BookingApp({ slug }: { slug: string }) {
             {event.collectCompany ? (
               <label className="grid gap-1 text-sm">
                 Company
-                <input name="company" className="rounded-lg border border-line bg-surface px-3 py-2" />
+                <input
+                  name="company"
+                  required={event.companyRequired}
+                  minLength={event.companyRequired ? 2 : undefined}
+                  className="rounded-lg border border-line bg-surface px-3 py-2"
+                />
               </label>
             ) : null}
             {event.collectNotes ? (

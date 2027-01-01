@@ -169,6 +169,36 @@ test("America/New_York fall-back keeps one instant for the repeated hour", () =>
   assert.equal(repeated.length, 1);
 });
 
+test("Adobe intro weekday window yields 20-minute slots through 23:30 IST", () => {
+  const now = new Date("2027-01-04T02:00:00.000Z"); // Monday 07:30 IST, so 13:00 clears 4h notice
+  const slots = generateSlots({
+    event: {
+      durationMinutes: 20,
+      bufferBeforeMinutes: 0,
+      bufferAfterMinutes: 10,
+      minNoticeMinutes: 240,
+      bookingWindowDays: 30,
+      maxBookingsPerDay: 5,
+      timezone: "Asia/Kolkata",
+    },
+    windows: [1, 2, 3, 4, 5].map((weekday) => ({
+      weekday,
+      startTime: "13:00",
+      endTime: "23:30",
+    })),
+    busy: [],
+    bookings: [],
+    now,
+  });
+  const monday = slots.filter((slot) => ymdInZone(slot.start, "Asia/Kolkata") === "2027-01-04");
+  assert.equal(monday[0]?.start.toISOString(), "2027-01-04T07:30:00.000Z"); // 13:00 IST
+  assert.equal(monday.at(-1)?.start.toISOString(), "2027-01-04T17:30:00.000Z"); // 23:00 IST, last 20-min start that ends by 23:30
+  assert.equal(
+    slots.some((slot) => slot.start.toISOString() === "2027-01-04T18:00:00.000Z"),
+    false,
+  );
+});
+
 test("visitor timezone conversion does not change the underlying UTC slot", () => {
   const start = zonedLocalToUtc("2027-01-04", 19 * 60, "Asia/Kolkata");
   assert.ok(start);

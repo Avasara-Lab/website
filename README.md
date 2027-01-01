@@ -101,7 +101,7 @@ Those credentials are for non-production databases only. A fictional demo organi
 - `/orderdesk` Avasara OrderDesk offer: 10-day PO-to-ERP pilot for independent US/UK wholesale distributors
 - `/about`
 - `/book` public list of active meeting types (not linked in the main navigation)
-- `/book/[slug]` public booking page, including `/book/orderdesk-demo`
+- `/book/[slug]` public booking page, including `/book/orderdesk-demo` and `/book/adobe-intro`
 - `/admin/scheduling` event-type admin for allowlisted emails only
 - `/contact`
 - `/how-it-works`
@@ -131,7 +131,7 @@ Public pages, `POST /api/contact`, and `POST /api/launch-list` need `RESEND_API_
 
 `/book` and `/book/[slug]` are the public booking pages. `/admin/scheduling` lets an allowlisted signed-in user create, edit, and disable event types. `/book` and `/admin` stay out of the main navigation. `/admin` is omitted from the sitemap. `/admin`, `/book/cancel/[token]`, and `/book/reschedule/[token]` are noindex.
 
-The first migration seeds **OrderDesk demo**: slug `orderdesk-demo`, 15 minutes, Google Meet, weekdays 19:00–01:00 Asia/Kolkata, 30-minute buffer after, 4-hour minimum notice, 30-day window. Apply migrations after deploy. The Next.js build does not migrate.
+The first scheduling migration seeds **OrderDesk demo**: slug `orderdesk-demo`, 15 minutes, Google Meet, weekdays 19:00–01:00 Asia/Kolkata, 30-minute buffer after, 4-hour minimum notice, 30-day window. A later migration seeds **Adobe Experience Cloud intro**: slug `adobe-intro`, 20 minutes, Google Meet, weekdays 13:00–23:30 Asia/Kolkata, 10-minute buffer after, 4-hour minimum notice, 30-day window, max 5 bookings per day. Apply migrations after deploy. The Next.js build does not migrate.
 
 Confirmed bookings cannot overlap on the host calendar. PostgreSQL enforces that with an exclusion constraint on the occupied range, and the insert runs in a transaction with an advisory lock.
 
