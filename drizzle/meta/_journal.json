@@ -22,6 +22,13 @@
       "when": 1798780800000,
       "tag": "0002_scheduling_app_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798782600000,
+      "tag": "0003_adobe_intro_event",
+      "breakpoints": true
     }
   ]
 }

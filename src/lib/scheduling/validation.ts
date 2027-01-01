@@ -29,6 +29,7 @@ export type EventTypeInput = {
   bookingWindowDays: number;
   maxBookingsPerDay: number | null;
   collectCompany: boolean;
+  companyRequired: boolean;
   collectNotes: boolean;
   active: boolean;
   availability: AvailabilityInput[];
@@ -59,6 +60,7 @@ export function parseEventTypeInput(input: unknown):
   const maxBookingsPerDay =
     maxRaw === null || maxRaw === "" || maxRaw === undefined ? null : integer(maxRaw);
   const collectCompany = Boolean(record.collectCompany);
+  const companyRequired = Boolean(record.companyRequired);
   const collectNotes = Boolean(record.collectNotes);
   const active = record.active === undefined ? true : Boolean(record.active);
 
@@ -106,6 +108,7 @@ export function parseEventTypeInput(input: unknown):
       bookingWindowDays,
       maxBookingsPerDay,
       collectCompany,
+      companyRequired: collectCompany && companyRequired,
       collectNotes,
       active,
       availability: availability.value,

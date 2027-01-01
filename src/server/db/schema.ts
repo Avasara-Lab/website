@@ -650,6 +650,7 @@ export const schedulingEventTypes = pgTable(
     bookingWindowDays: integer("booking_window_days").notNull().default(30),
     maxBookingsPerDay: integer("max_bookings_per_day"),
     collectCompany: boolean("collect_company").notNull().default(true),
+    companyRequired: boolean("company_required").notNull().default(false),
     collectNotes: boolean("collect_notes").notNull().default(true),
     active: boolean("active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),

@@ -17,6 +17,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
         locationType: bundle.event.locationType,
         timezone: bundle.event.timezone,
         collectCompany: bundle.event.collectCompany,
+        companyRequired: bundle.event.companyRequired,
         collectNotes: bundle.event.collectNotes,
       },
       questions: bundle.questions.map((question) => ({

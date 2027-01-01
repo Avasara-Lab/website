@@ -94,6 +94,9 @@ export async function createBooking(db: AppDatabase, slug: string, input: Bookin
   const bundle = await loadEventBundleBySlug(db, slug);
   if (!bundle || !bundle.event.active) throw new SchedulingError("That event type is not available.", 404);
   validateAnswers(bundle, input);
+  if (bundle.event.collectCompany && bundle.event.companyRequired && input.company.trim().length < 2) {
+    throw new SchedulingError("Enter your company.");
+  }
 
   const start = new Date(input.start);
   const range = occupiedRange(
@@ -326,6 +329,7 @@ export async function saveEventType(db: AppDatabase, input: EventTypeInput, id?:
           bookingWindowDays: input.bookingWindowDays,
           maxBookingsPerDay: input.maxBookingsPerDay,
           collectCompany: input.collectCompany,
+          companyRequired: input.companyRequired,
           collectNotes: input.collectNotes,
           active: input.active,
           updatedAt: now,
@@ -349,6 +353,7 @@ export async function saveEventType(db: AppDatabase, input: EventTypeInput, id?:
         bookingWindowDays: input.bookingWindowDays,
         maxBookingsPerDay: input.maxBookingsPerDay,
         collectCompany: input.collectCompany,
+        companyRequired: input.companyRequired,
         collectNotes: input.collectNotes,
         active: input.active,
       });
