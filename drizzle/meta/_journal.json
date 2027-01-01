@@ -15,6 +15,13 @@
       "when": 1798779900000,
       "tag": "0001_scheduling",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798780800000,
+      "tag": "0002_scheduling_app_rls",
+      "breakpoints": true
     }
   ]
 }
