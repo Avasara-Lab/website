@@ -632,3 +632,91 @@ export const aiUsageLogs = pgTable(
   },
   (table) => [index("ai_usage_logs_org_idx").on(table.organizationId, table.createdAt)],
 );
+
+export const schedulingEventTypes = pgTable(
+  "scheduling_event_types",
+  {
+    id: text("id").primaryKey(),
+    title: text("title").notNull(),
+    slug: text("slug").notNull(),
+    description: text("description").notNull().default(""),
+    durationMinutes: integer("duration_minutes").notNull(),
+    locationType: text("location_type").notNull(),
+    locationValue: text("location_value").notNull().default(""),
+    timezone: text("timezone").notNull().default("Asia/Kolkata"),
+    bufferBeforeMinutes: integer("buffer_before_minutes").notNull().default(0),
+    bufferAfterMinutes: integer("buffer_after_minutes").notNull().default(0),
+    minNoticeMinutes: integer("min_notice_minutes").notNull().default(0),
+    bookingWindowDays: integer("booking_window_days").notNull().default(30),
+    maxBookingsPerDay: integer("max_bookings_per_day"),
+    collectCompany: boolean("collect_company").notNull().default(true),
+    collectNotes: boolean("collect_notes").notNull().default(true),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("scheduling_event_types_slug_idx").on(table.slug)],
+);
+
+export const schedulingAvailability = pgTable(
+  "scheduling_availability",
+  {
+    id: text("id").primaryKey(),
+    eventTypeId: text("event_type_id")
+      .notNull()
+      .references(() => schedulingEventTypes.id, { onDelete: "cascade" }),
+    weekday: integer("weekday").notNull(),
+    startTime: text("start_time").notNull(),
+    endTime: text("end_time").notNull(),
+  },
+  (table) => [index("scheduling_availability_event_idx").on(table.eventTypeId)],
+);
+
+export const schedulingQuestions = pgTable(
+  "scheduling_questions",
+  {
+    id: text("id").primaryKey(),
+    eventTypeId: text("event_type_id")
+      .notNull()
+      .references(() => schedulingEventTypes.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    required: boolean("required").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => [index("scheduling_questions_event_idx").on(table.eventTypeId)],
+);
+
+export const schedulingBookings = pgTable(
+  "scheduling_bookings",
+  {
+    id: text("id").primaryKey(),
+    eventTypeId: text("event_type_id")
+      .notNull()
+      .references(() => schedulingEventTypes.id, { onDelete: "restrict" }),
+    startsAt: timestamp("starts_at", { withTimezone: true, mode: "date" }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true, mode: "date" }).notNull(),
+    occupiedStart: timestamp("occupied_start", { withTimezone: true, mode: "date" }).notNull(),
+    occupiedEnd: timestamp("occupied_end", { withTimezone: true, mode: "date" }).notNull(),
+    inviteeName: text("invitee_name").notNull(),
+    inviteeEmail: text("invitee_email").notNull(),
+    inviteeCompany: text("invitee_company").notNull().default(""),
+    inviteeNotes: text("invitee_notes").notNull().default(""),
+    inviteeTimezone: text("invitee_timezone").notNull().default("UTC"),
+    answers: jsonb("answers").$type<Record<string, string>>().notNull().default({}),
+    status: text("status").notNull().default("confirmed"),
+    locationType: text("location_type").notNull(),
+    locationValue: text("location_value").notNull().default(""),
+    googleEventId: text("google_event_id"),
+    cancelTokenHash: text("cancel_token_hash").notNull(),
+    rescheduleTokenHash: text("reschedule_token_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true, mode: "date" }),
+  },
+  (table) => [
+    index("scheduling_bookings_event_idx").on(table.eventTypeId, table.startsAt),
+    index("scheduling_bookings_status_idx").on(table.status, table.startsAt),
+    uniqueIndex("scheduling_bookings_cancel_token_idx").on(table.cancelTokenHash),
+    uniqueIndex("scheduling_bookings_reschedule_token_idx").on(table.rescheduleTokenHash),
+  ],
+);

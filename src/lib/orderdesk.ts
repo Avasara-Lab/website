@@ -6,7 +6,7 @@ export const orderdesk = {
   path: "/orderdesk",
   contactEmail: "jaivin@avasaralab.com",
   ccEmail: "theraqeshsuthar@gmail.com",
-  demoCtaHref: "https://calendly.com/theraqeshsuthar/avasara-orderdesk-15-min-demo",
+  demoCtaHref: "/book/orderdesk-demo",
   demoCtaLabel: "Book a 15-min demo",
   emailCtaHref: "/contact?help=automation&source=orderdesk",
   emailCtaLabel: "Discuss Your Project",

@@ -100,6 +100,9 @@ Those credentials are for non-production databases only. A fictional demo organi
 - `/products/feedback-intelligence`
 - `/orderdesk` Avasara OrderDesk offer: 10-day PO-to-ERP pilot for independent US/UK wholesale distributors
 - `/about`
+- `/book` public list of active meeting types (not linked in the main navigation)
+- `/book/[slug]` public booking page, including `/book/orderdesk-demo`
+- `/admin/scheduling` event-type admin for allowlisted emails only
 - `/contact`
 - `/how-it-works`
 - `/features`
@@ -122,7 +125,47 @@ Public pages, `POST /api/contact`, and `POST /api/launch-list` need `RESEND_API_
 
 `/login`, `/register`, `/app`, `/api/auth`, and `/api/app` also need `DATABASE_URL` and `BETTER_AUTH_SECRET`. `DATABASE_URL` must be a PostgreSQL connection string. `BETTER_AUTH_URL` must be the origin the browser uses. `/app` reads the database from its layout, so that route fails until both are set. `/login` and `/register` render without the database. Submitting either form calls `/api/auth`, which fails the same way until both are set.
 
-`NEXT_PUBLIC_SITE_URL` is the only public variable. Do not prefix a secret with `NEXT_PUBLIC_`. The browser never receives Resend keys, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `MODEL_API_KEY`, `REDIS_URL`, or R2 credentials.
+`NEXT_PUBLIC_SITE_URL` is the only public variable. Do not prefix a secret with `NEXT_PUBLIC_`. The browser never receives Resend keys, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `MODEL_API_KEY`, `REDIS_URL`, R2 credentials, or Google Calendar secrets.
+
+## Scheduling
+
+`/book` and `/book/[slug]` are the public booking pages. `/admin/scheduling` lets an allowlisted signed-in user create, edit, and disable event types. `/book` and `/admin` stay out of the main navigation. `/admin` is omitted from the sitemap. `/admin`, `/book/cancel/[token]`, and `/book/reschedule/[token]` are noindex.
+
+The first migration seeds **OrderDesk demo**: slug `orderdesk-demo`, 15 minutes, Google Meet, weekdays 19:00–01:00 Asia/Kolkata, 30-minute buffer after, 4-hour minimum notice, 30-day window. Apply migrations after deploy. The Next.js build does not migrate.
+
+Confirmed bookings cannot overlap on the host calendar. PostgreSQL enforces that with an exclusion constraint on the occupied range, and the insert runs in a transaction with an advisory lock.
+
+Confirmation mail uses `RESEND_API_KEY` and the same verified from-address pattern as the contact form (`Avasara Lab <hello@avasaralab.com>`). The invitee and the host each receive a message with an `.ics` attachment, plus cancel and reschedule links that work without signing in. Delivery is reported as sent only after Resend returns a message id. Booking still stores if mail is unconfigured; the page then says the confirmation email was not sent.
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | Same PostgreSQL database as `/app`. |
+| `BETTER_AUTH_SECRET` / `BETTER_AUTH_URL` | Yes for admin | Admin pages require a Better Auth session. |
+| `RESEND_API_KEY` | Yes for mail | Server only. |
+| `CONTACT_FROM_EMAIL` | Optional | Falls back to `Avasara Lab <hello@avasaralab.com>`. |
+| `SCHEDULING_ADMIN_EMAILS` | Optional | Comma-separated. Defaults to `theraqeshsuthar@gmail.com`. Any other registered user is refused. |
+| `SCHEDULING_NOTIFY_EMAIL` | Optional | Host inbox. Defaults to `hr@avasaralab.com`. |
+| `GOOGLE_CALENDAR_CLIENT_ID` | Optional | OAuth client id. All three Google values must be set together. |
+| `GOOGLE_CALENDAR_CLIENT_SECRET` | Optional | OAuth client secret. |
+| `GOOGLE_CALENDAR_REFRESH_TOKEN` | Optional | Refresh token for the host calendar. |
+| `GOOGLE_CALENDAR_ID` | Optional | Defaults to `primary`. |
+
+Without the Google variables, slots ignore Google free/busy and Google Meet bookings use a placeholder location until a Meet link exists.
+
+### Google Cloud setup for calendar sync
+
+Do this only when you want free/busy checks and automatic Meet links.
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and create or pick a project.
+2. Enable the **Google Calendar API**.
+3. Configure the OAuth consent screen. Add the host Google account as a test user if the app is still in testing.
+4. Create an OAuth client of type **Web application**. Add an authorized redirect URI you control, for example `https://developers.google.com/oauthplayground`.
+5. Put the client id and client secret in `GOOGLE_CALENDAR_CLIENT_ID` and `GOOGLE_CALENDAR_CLIENT_SECRET`.
+6. Obtain a refresh token for the host calendar with scopes `https://www.googleapis.com/auth/calendar` and `https://www.googleapis.com/auth/calendar.events`. [OAuth 2.0 Playground](https://developers.google.com/oauthplayground) can do this: use your own client credentials, authorize the host account, and exchange the code for a refresh token.
+7. Put that refresh token in `GOOGLE_CALENDAR_REFRESH_TOKEN`. Set `GOOGLE_CALENDAR_ID` if the host calendar is not `primary`.
+8. Restart the Node process after saving the variables.
+
+The application never asks for these credentials in the UI.
 
 ## Contact and invitations
 
