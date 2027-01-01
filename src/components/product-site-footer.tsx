@@ -8,6 +8,7 @@ const links = [
   { href: "/#meta", label: "Meta models" },
   { href: "/#demo", label: "Walkthrough" },
   { href: "/login", label: "Sign in" },
+  { href: "/vela", label: "Vela" },
   { href: "/register", label: "Register" },
   { href: opportunity.demoLogin, label: "Try the live demo" },
 ] as const;
