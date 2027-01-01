@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: post.seoTitle,
     description: post.description,
     path: `/blog/${post.slug}`,
+    absoluteTitle: true,
   });
   return {
     ...metadata,

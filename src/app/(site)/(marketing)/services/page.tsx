@@ -17,7 +17,7 @@ const helpFor: Record<string, string> = {
 export const metadata = pageMetadata({
   title: "Services",
   description:
-    "AI agents, knowledge systems, data engineering, product engineering, AI infrastructure, and opportunity intelligence from Avasara Lab. Each engagement is scoped to a business problem.",
+    "AI agents, knowledge systems, data engineering, product engineering, and opportunity intelligence from Avasara Lab, scoped to one business problem.",
   path: "/services",
 });
 

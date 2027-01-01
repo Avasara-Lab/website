@@ -10,9 +10,9 @@ export const orderdesk = {
   demoCtaLabel: "Book a 15-min demo",
   emailCtaHref: "/contact?help=automation&source=orderdesk",
   emailCtaLabel: "Discuss Your Project",
-  title: "Stop re-keying emailed contractor POs into your ERP",
+  title: "OrderDesk: AI PO-to-ERP Automation for Distributors | Avasara",
   description:
-    "Avasara OrderDesk is a fixed-price 10-day PO-to-ERP automation sprint for independent US and UK wholesale distributors. Pilot from $1,500, with a 50-PO accuracy guarantee.",
+    "Automate emailed PDF & Excel purchase orders into your ERP with human-in-the-loop approval. $1,500 10-day pilot with 50-PO accuracy guarantee.",
 } as const;
 
 export const orderdeskTiers = [

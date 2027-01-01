@@ -8,6 +8,10 @@ import { getDb } from "@/server/db/client";
 import { unreadCount } from "@/server/modules/read/service";
 import { redirect } from "next/navigation";
 
+export const metadata = {
+  robots: { index: false, follow: false },
+};
+
 export default function ProductLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<p className="p-8 text-sm text-muted">Loading the workspace…</p>}>

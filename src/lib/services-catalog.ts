@@ -8,6 +8,7 @@ export type ServicePage = {
   title: string;
   problem: string;
   solution: string;
+  metaDescription?: string;
   capabilities: string[];
   cases: { title: string; text: string }[];
 };
@@ -179,6 +180,8 @@ export const serviceCategories: ServiceCategory[] = [
       title: "AI Architecture and Implementation",
       problem:
         "A company knows it wants AI and cannot yet point to the process, the owner, the architecture, or the number that should move.",
+      metaDescription:
+        "We start with a short audit, then design architecture, integration, and evaluation for a system the team can run. The useful result may be not to build.",
       solution:
         "We start with a short audit, then design the architecture, integration, and evaluation for a system the team can run. Sometimes the useful result is not to build.",
       capabilities: [
@@ -213,6 +216,8 @@ export const serviceCategories: ServiceCategory[] = [
       title: "Opportunity Intelligence",
       problem:
         "Signals sit in tickets, reviews, search, and handoffs, and the team cannot yet name the opportunity worth acting on.",
+      metaDescription:
+        "Opportunity Intelligence is an application on this site: upload records, review evidence, and approve a simulated support workflow.",
       solution:
         "Opportunity Intelligence is available as an application in this site: upload records, review the evidence, and approve a simulated support workflow. A scoped analysis is still how a team starts when the data or the channel is outside that application.",
       capabilities: [

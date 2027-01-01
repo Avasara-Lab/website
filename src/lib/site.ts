@@ -5,7 +5,7 @@ export const site = {
   name: "Avasara Lab",
   tagline: "Turn business signals into automation opportunities.",
   description:
-    "We help ambitious businesses turn operational challenges, customer signals, and disconnected workflows into intelligent software, AI-powered automation, and measurable business improvements.",
+    "Avasara Lab builds practical AI, automation, and software for a defined business problem, without publishing customer results it cannot substantiate.",
   url: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   addressLine: "No. 39/7-1, 7th Main, Indiranagar, Bengaluru 560038, India",
   postalAddress: {
@@ -27,23 +27,29 @@ export function pageMetadata({
   title,
   description,
   path,
+  absoluteTitle = false,
+  robots,
 }: {
   title: string;
   description: string;
   path: string;
+  absoluteTitle?: boolean;
+  robots?: Metadata["robots"];
 }): Metadata {
+  const socialTitle = absoluteTitle ? title : `${title} · ${site.name}`;
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
+    robots,
     openGraph: {
-      title: `${title} · ${site.name}`,
+      title: socialTitle,
       description,
       url: path,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} · ${site.name}`,
+      title: socialTitle,
       description,
     },
   };

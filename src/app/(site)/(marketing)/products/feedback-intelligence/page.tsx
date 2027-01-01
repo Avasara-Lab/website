@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Feedback Intelligence",
   description:
-    "Feedback Intelligence is an early Avasara Lab product direction. Explore a synthetic demo that groups sample feedback, severity, and recommended next steps. It is not a live product.",
+    "Feedback Intelligence is an early Avasara Lab product direction. The synthetic demo groups sample feedback and next steps. It is not a live product.",
   path: "/products/feedback-intelligence",
 });
 

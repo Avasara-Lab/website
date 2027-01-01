@@ -8,6 +8,7 @@ export const metadata = pageMetadata({
   title: "Accept invitation",
   description: "Join one Avasara Lab organization in Opportunity Intelligence.",
   path: "/invite",
+  robots: { index: false, follow: false },
 });
 
 export default function InvitePage({ params }: { params: Promise<{ token: string }> }) {

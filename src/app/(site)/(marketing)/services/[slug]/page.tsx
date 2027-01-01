@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!page) return {};
   return pageMetadata({
     title: page.title,
-    description: page.solution,
+    description: page.metaDescription ?? page.solution,
     path: `/services/${page.slug}`,
   });
 }
