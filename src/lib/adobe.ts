@@ -12,9 +12,9 @@ export const adobe = {
   requirementCtaLabel: "Tell us your requirement",
   emailCtaHref:
     "mailto:jaivin@avasaralab.com?subject=Adobe%20services%20enquiry",
-  title: "Adobe Experience Cloud delivery for agencies, staffing firms, and enterprises",
+  title: "Adobe AEP, AJO & CJA Consulting & Contractors | Avasara Lab",
   description:
-    "Independent Adobe Experience Platform, Journey Optimizer, and Customer Journey Analytics delivery. Contract specialists, dedicated remote engineers, white-label capacity, and fixed-scope projects. Avasara Lab is not an Adobe partner.",
+    "Independent Adobe AEP, AJO, RT-CDP & CJA delivery: contract specialists, white-label capacity and fixed-scope projects. Not an Adobe partner.",
   disclaimer:
     "Avasara Lab is an independent consultancy and is not affiliated with or endorsed by Adobe. Adobe, Adobe Experience Platform, and related product names are trademarks of Adobe Inc.",
   credentials:

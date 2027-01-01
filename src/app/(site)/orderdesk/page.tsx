@@ -6,6 +6,7 @@ export const metadata = pageMetadata({
   title: orderdesk.title,
   description: orderdesk.description,
   path: orderdesk.path,
+  absoluteTitle: true,
 });
 
 const offerJsonLd = {

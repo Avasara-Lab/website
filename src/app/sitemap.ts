@@ -24,8 +24,6 @@ const marketingPaths = [
   "/contact",
   "/how-it-works",
   "/features",
-  "/login",
-  "/register",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -45,8 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "/book/adobe-intro",
         ...listBlogPosts().map((post) => `/blog/${post.slug}`),
         "/about",
-        "/login",
-        "/register",
+        "/contact",
       ];
   return paths.map((path) => ({
     url: new URL(path, site.url).toString(),
