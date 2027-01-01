@@ -1,9 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+function nextWithPath(request: NextRequest) {
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", request.nextUrl.pathname);
+  return NextResponse.next({ request: { headers: requestHeaders } });
+}
+
 export function proxy(request: NextRequest) {
-  if (!request.nextUrl.pathname.startsWith("/app")) return NextResponse.next();
+  if (!request.nextUrl.pathname.startsWith("/app")) return nextWithPath(request);
   const hasSession = request.cookies.get("better-auth.session_token") || request.cookies.get("__Secure-better-auth.session_token");
-  if (hasSession) return NextResponse.next();
+  if (hasSession) return nextWithPath(request);
   const url = request.nextUrl.clone();
   url.pathname = "/login";
   url.searchParams.set("next", request.nextUrl.pathname);
@@ -11,5 +17,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/app/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

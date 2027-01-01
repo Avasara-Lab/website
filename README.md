@@ -125,7 +125,7 @@ Public pages, `POST /api/contact`, and `POST /api/launch-list` need `RESEND_API_
 
 `/login`, `/register`, `/app`, `/api/auth`, and `/api/app` also need `DATABASE_URL` and `BETTER_AUTH_SECRET`. `DATABASE_URL` must be a PostgreSQL connection string. `BETTER_AUTH_URL` must be the origin the browser uses. `/app` reads the database from its layout, so that route fails until both are set. `/login` and `/register` render without the database. Submitting either form calls `/api/auth`, which fails the same way until both are set.
 
-`NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_GA_MEASUREMENT_ID` are the public variables. Do not prefix a secret with `NEXT_PUBLIC_`. The browser never receives Resend keys, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `MODEL_API_KEY`, `REDIS_URL`, R2 credentials, Google Calendar secrets, or `GOOGLE_SITE_VERIFICATION` except as the verification meta tag when that value is set. Set these in Hostinger hPanel under the Node.js website environment variables. They are not committed. Hostinger injects them into the build and the running server, and redeploys when they change.
+`NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_GA_MEASUREMENT_ID` are the public variables. Do not prefix a secret with `NEXT_PUBLIC_`. The browser never receives Resend keys, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `MODEL_API_KEY`, `REDIS_URL`, R2 credentials, Google Calendar secrets, or `GOOGLE_SITE_VERIFICATION` except as the verification meta tag when that value is set. The GA4 default `G-49W2DXTPV6` is committed, so Hostinger does not need that variable for analytics to load. Set an override, or `GOOGLE_SITE_VERIFICATION`, in Hostinger hPanel under the Node.js website environment variables. Those values are not committed. Hostinger injects them into the build and the running server, and redeploys when they change.
 
 ## Scheduling
 
@@ -207,8 +207,8 @@ Two profiles share one process. The public site can run without the database. Th
 | Variable | Public site | Full product | Notes |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Required | Required | Public. Inlined at build time. Production value `https://avasaralab.com`. Changing it needs a new build. |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Optional | Optional | Public. GA4 measurement ID such as `G-XXXXXXXXXX`. Unset means gtag.js is not loaded. Not loaded on `/admin` routes. Inlined at build time, so a change needs a new build. |
-| `GOOGLE_SITE_VERIFICATION` | Optional | Optional | Server-read. When set, the site emits a `google-site-verification` meta tag. Unset means the tag is omitted. |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Optional | Optional | Public override. When unset or blank, GA4 loads with the committed default `G-49W2DXTPV6`. Not loaded on `/admin` routes. Inlined at build time, so a change needs a new build. |
+| `GOOGLE_SITE_VERIFICATION` | Optional | Optional | Server-read and env-only. There is no default. When set, the site emits a `google-site-verification` meta tag. Unset means the tag is omitted. Search Console can also be verified through DNS. |
 | `RESEND_API_KEY` | Required for delivery | Required for delivery | Server only. Without it the contact API returns delivery unavailable. |
 | `CONTACT_TO_EMAIL` | Required for delivery | Required for delivery | Server only. One inbox. |
 | `CONTACT_FROM_EMAIL` | Required for delivery | Required for delivery | Server only. A sender on a domain Resend has verified. Also the invitation sender. |
