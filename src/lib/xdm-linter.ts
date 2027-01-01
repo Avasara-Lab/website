@@ -12,6 +12,7 @@ export type LintFinding = {
 export type LintReport = {
   ok: boolean;
   parseError: string | null;
+  experienceEvent: boolean;
   findings: LintFinding[];
 };
 
@@ -141,6 +142,7 @@ export function lintXdmSchema(text: string): LintReport {
     return {
       ok: false,
       parseError: parsed.error,
+      experienceEvent: false,
       findings: [
         finding(
           "invalid-json",
@@ -156,6 +158,7 @@ export function lintXdmSchema(text: string): LintReport {
     return {
       ok: false,
       parseError: "The JSON root must be an object.",
+      experienceEvent: false,
       findings: [
         finding(
           "invalid-json",
@@ -330,7 +333,12 @@ export function lintXdmSchema(text: string): LintReport {
     );
   }
 
-  return { ok: findings.every((item) => item.severity !== "error"), parseError: null, findings };
+  return {
+    ok: findings.every((item) => item.severity !== "error"),
+    parseError: null,
+    experienceEvent: isExperienceEvent(schema),
+    findings,
+  };
 }
 
 export function lintMarkdown(report: LintReport) {

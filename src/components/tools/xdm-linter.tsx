@@ -48,7 +48,13 @@ export function XdmLinter() {
   const failed = new Set(report?.findings.map((item) => item.rule) ?? []);
   const errors = report?.findings.filter((item) => item.severity === "error") ?? [];
   const warnings = report?.findings.filter((item) => item.severity === "warning") ?? [];
-  const passed = report && !report.parseError ? ruleChecks.filter((item) => !failed.has(item.rule)) : [];
+  const passed =
+    report && !report.parseError
+      ? ruleChecks.filter((item) => {
+          if (item.rule === "experience-event-fields" && !report.experienceEvent) return false;
+          return !failed.has(item.rule);
+        })
+      : [];
 
   return (
     <div className="grid gap-6">
