@@ -84,51 +84,66 @@ export function scoreOpportunity(input: {
   return { score, priority, method: PRIORITY_METHOD };
 }
 
-export function buildOpportunities(signals: DraftSignal[]): DraftOpportunity[] {
-  const groups = new Map<DraftSignal["opportunityGroup"], DraftSignal[]>();
-  for (const signal of signals) {
-    const list = groups.get(signal.opportunityGroup) ?? [];
-    list.push(signal);
-    groups.set(signal.opportunityGroup, list);
-  }
+function supportLabel(signal: DraftSignal) {
+  return signal.title.replace(/^Repeated support question:\s*/i, "").trim() || "this support question";
+}
 
+function draftFromSignals(sourceKey: string, members: DraftSignal[], group: DraftSignal["opportunityGroup"]): DraftOpportunity {
+  const template = TEMPLATES[group];
+  const frequency = members.reduce((sum, signal) => sum + signal.frequency, 0);
+  const confidence = Number((members.reduce((sum, signal) => sum + signal.confidence, 0) / members.length).toFixed(2));
+  const severity = members.some((signal) => signal.severity === "high")
+    ? "high"
+    : members.some((signal) => signal.severity === "medium")
+      ? "medium"
+      : "low";
+  const scored = scoreOpportunity({
+    frequency,
+    severity,
+    confidence,
+    complexity: template.complexity,
+  });
+  const departments = [...new Set(members.flatMap((signal) => signal.departments))].sort();
+  const support = group === "support_automation" && members.length === 1 ? members[0] : null;
+  const label = support ? supportLabel(support) : null;
+  return {
+    sourceKey,
+    title: label ? `Automate ${label} answers` : template.title,
+    description: members.map((signal) => signal.description).join(" "),
+    problem: label
+      ? `Customers ask about ${label} often enough that agents retype the approved answer.`
+      : template.problem,
+    departments,
+    frequency,
+    impactSummary: `Estimated time related to this pattern: ${frequency * template.minutesEach} minutes. ${template.assumption}`,
+    confidence,
+    estimatedMinutesSaved: frequency * template.minutesEach,
+    recommendedSolution: template.solution,
+    suggestedAgent: template.agent,
+    executable: template.executable,
+    complexity: template.complexity,
+    priorityScore: scored.score,
+    priority: scored.priority,
+    priorityMethod: scored.method,
+    signalFingerprints: members.map((signal) => signal.fingerprint),
+    savingsAssumption: template.assumption,
+  };
+}
+
+export function buildOpportunities(signals: DraftSignal[]): DraftOpportunity[] {
   const drafts: DraftOpportunity[] = [];
-  for (const [group, members] of groups) {
-    const template = TEMPLATES[group];
-    const frequency = members.reduce((sum, signal) => sum + signal.frequency, 0);
-    const confidence = Number((members.reduce((sum, signal) => sum + signal.confidence, 0) / members.length).toFixed(2));
-    const severity = members.some((signal) => signal.severity === "high")
-      ? "high"
-      : members.some((signal) => signal.severity === "medium")
-        ? "medium"
-        : "low";
-    const scored = scoreOpportunity({
-      frequency,
-      severity,
-      confidence,
-      complexity: template.complexity,
-    });
-    const departments = [...new Set(members.flatMap((signal) => signal.departments))].sort();
-    drafts.push({
-      sourceKey: group,
-      title: template.title,
-      description: members.map((signal) => signal.description).join(" "),
-      problem: template.problem,
-      departments,
-      frequency,
-      impactSummary: `Estimated time related to this pattern: ${frequency * template.minutesEach} minutes. ${template.assumption}`,
-      confidence,
-      estimatedMinutesSaved: frequency * template.minutesEach,
-      recommendedSolution: template.solution,
-      suggestedAgent: template.agent,
-      executable: template.executable,
-      complexity: template.complexity,
-      priorityScore: scored.score,
-      priority: scored.priority,
-      priorityMethod: scored.method,
-      signalFingerprints: members.map((signal) => signal.fingerprint),
-      savingsAssumption: template.assumption,
-    });
+  const grouped = new Map<DraftSignal["opportunityGroup"], DraftSignal[]>();
+  for (const signal of signals) {
+    if (signal.opportunityGroup === "support_automation") {
+      drafts.push(draftFromSignals(signal.fingerprint, [signal], signal.opportunityGroup));
+      continue;
+    }
+    const list = grouped.get(signal.opportunityGroup) ?? [];
+    list.push(signal);
+    grouped.set(signal.opportunityGroup, list);
+  }
+  for (const [group, members] of grouped) {
+    drafts.push(draftFromSignals(group, members, group));
   }
   return drafts.sort((a, b) => b.priorityScore - a.priorityScore || a.sourceKey.localeCompare(b.sourceKey));
 }

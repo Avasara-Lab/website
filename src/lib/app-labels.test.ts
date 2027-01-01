@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatConfidence, formatWhen, labelize, provenanceHint, toneFor } from "./app-labels";
+import { connectorLabel, formatConfidence, formatWhen, labelize, pluralize, provenanceHint, toneFor } from "./app-labels";
 
 test("status labels stay readable without changing the stored value", () => {
   assert.equal(labelize("READY_FOR_APPROVAL"), "Ready for approval");
   assert.equal(labelize("needs_configuration"), "Needs configuration");
   assert.equal(labelize("NEW"), "New");
+  assert.equal(connectorLabel("hubspot"), "HubSpot");
+  assert.equal(connectorLabel("clickup"), "ClickUp");
+  assert.equal(connectorLabel("quickbooks"), "QuickBooks");
+  assert.equal(pluralize(1, "simulated reply", "simulated replies"), "1 simulated reply");
+  assert.equal(pluralize(2, "simulated reply", "simulated replies"), "2 simulated replies");
 });
 
 test("provenance and status tones stay distinct", () => {

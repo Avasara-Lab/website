@@ -12,7 +12,7 @@ export default async function ExecutionsPage() {
       <PageIntro
         eyebrow="Execution history"
         title="What an approved agent did"
-        text="A verified run means each simulated reply matched an approved answer already present on an observed conversation."
+        text="A verified run means each simulated reply matched an approved answer already present on an observed conversation. A run with one send records 1 simulated reply."
       />
       {!runs.length ? (
         <Empty

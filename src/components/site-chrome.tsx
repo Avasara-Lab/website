@@ -27,6 +27,7 @@ function usesMarketingChrome(pathname: string, showMarketing: boolean) {
 
 export function SiteHeaderSwitch({ showMarketing }: { showMarketing: boolean }) {
   const pathname = usePathname();
+  if (pathname.startsWith("/app")) return null;
   if (isStudioPath(pathname)) return <StudioHeader />;
   if (usesMarketingChrome(pathname, showMarketing)) return <SiteHeader />;
   return <ProductSiteHeader />;
@@ -34,6 +35,7 @@ export function SiteHeaderSwitch({ showMarketing }: { showMarketing: boolean }) 
 
 export function SiteFooterSwitch({ showMarketing }: { showMarketing: boolean }) {
   const pathname = usePathname();
+  if (pathname.startsWith("/app")) return null;
   if (isStudioPath(pathname)) return <StudioFooter />;
   if (usesMarketingChrome(pathname, showMarketing)) return <SiteFooter />;
   return <ProductSiteFooter />;

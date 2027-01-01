@@ -4,6 +4,7 @@ import { createAuthClient } from "better-auth/react";
 import { LogOut } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { SERVICE_UNAVAILABLE } from "@/lib/app-labels";
 import { safeNextPath } from "@/lib/safe-next";
 import { META_MODELS } from "@/server/modules/meta-ai/catalog";
 import { controlClass, dangerButtonClass, Notice, primaryButtonClass, secondaryButtonClass } from "@/components/app/ui";
@@ -60,16 +61,21 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     const email = String(form.get("email") || "");
     const password = String(form.get("password") || "");
     const name = String(form.get("name") || "");
-    const result = mode === "login"
-      ? await authClient.signIn.email({ email, password })
-      : await authClient.signUp.email({ email, password, name });
-    setPending(false);
-    if (result.error) {
-      setError(result.error.message || "Authentication failed.");
-      return;
+    try {
+      const result = mode === "login"
+        ? await authClient.signIn.email({ email, password })
+        : await authClient.signUp.email({ email, password, name });
+      setPending(false);
+      if (result.error) {
+        setError(authErrorMessage(result.error));
+        return;
+      }
+      router.push(mode === "login" ? safeNextPath(searchParams.get("next")) : "/app");
+      router.refresh();
+    } catch {
+      setPending(false);
+      setError(SERVICE_UNAVAILABLE);
     }
-    router.push(mode === "login" ? safeNextPath(searchParams.get("next")) : "/app");
-    router.refresh();
   }
 
   return (
@@ -161,14 +167,22 @@ export function UploadForm() {
     setNote(null);
     const form = new FormData(event.currentTarget);
     const response = await fetch("/api/app/uploads", { method: "POST", body: form });
-    const data = (await response.json().catch(() => ({}))) as { error?: string; status?: string };
+    const data = (await response.json().catch(() => ({}))) as {
+      error?: string;
+      status?: string;
+      recordsRead?: number;
+      recordsWritten?: number;
+      duplicatesSkipped?: number;
+      signals?: number;
+      opportunities?: number;
+    };
     setPending(false);
     if (!response.ok) {
       setError(data.error || "Upload failed.");
       return;
     }
     if (data.status === "failed") setError(data.error || "Processing failed. Check the file type and try again.");
-    else setNote(uploadMessage(data.status));
+    else setNote(uploadMessage(data));
     router.refresh();
   }
 
@@ -185,7 +199,7 @@ export function UploadForm() {
           className="block w-full text-sm font-normal file:mr-3 file:inline-flex file:min-h-9 file:items-center file:rounded-lg file:border-0 file:bg-mist file:px-3 file:text-sm file:font-semibold file:text-navy"
         />
       </label>
-      <p className="text-xs leading-5 text-muted">CSV, Excel, JSON, text, Markdown, PDF, or WAV. Maximum 10 MB. A file already uploaded for this organization is rejected.</p>
+      <p className="text-xs leading-5 text-muted">CSV, Excel, JSON, text, Markdown, PDF, or WAV. Maximum 10 MB. Analysis runs after a successful upload. Re-uploading the same conversations skips duplicates. An identical file is rejected.</p>
       <Message text={error} />
       <Success text={note} />
       <button className={primaryButtonClass} disabled={pending} type="submit">
@@ -200,12 +214,14 @@ export function OpportunityActions({
   status,
   executable,
   canAct,
+  agentId,
   layout = "row",
 }: {
   opportunityId: string;
   status: string;
   executable: boolean;
   canAct: boolean;
+  agentId?: string | null;
   layout?: "row" | "stack";
 }) {
   const router = useRouter();
@@ -235,8 +251,17 @@ export function OpportunityActions({
       {status === "NEW" || status === "INVESTIGATING" ? <Action label="Mark ready for approval" pending={pending} block={stacked} onClick={() => run("ready")} /> : null}
       {open ? <Action label="Approve" tone="primary" pending={pending} block={stacked} onClick={() => run("approve")} /> : null}
       {open ? <Action label="Reject" tone="danger" pending={pending} block={stacked} onClick={() => run("reject")} /> : null}
-      {executable ? <Action label="Create support agent" pending={pending} block={stacked} onClick={() => run("create-agent", "/api/app/agents")} /> : <p className="text-sm leading-6 text-muted">No executor is configured for this recommendation.</p>}
-      {executable && (status === "APPROVED" || status === "FAILED") ? <Action label="Execute simulated workflow" tone="primary" pending={pending} block={stacked} onClick={() => run("execute", "/api/app/execute")} /> : null}
+      {!executable ? <p className="text-sm leading-6 text-muted">No executor is configured for this recommendation.</p> : null}
+      {executable && !agentId && (status === "APPROVED" || status === "FAILED") ? <Action label="Create support agent" pending={pending} block={stacked} onClick={() => run("create-agent", "/api/app/agents")} /> : null}
+      {executable && !agentId && status !== "APPROVED" && status !== "FAILED" && status !== "COMPLETED" && status !== "REJECTED" ? (
+        <p className="text-sm leading-6 text-muted">Approve this opportunity before creating the support agent.</p>
+      ) : null}
+      {agentId ? (
+        <a className={`${secondaryButtonClass} ${stacked ? "w-full" : ""}`} href={`/app/agents/${agentId}`}>
+          View agent
+        </a>
+      ) : null}
+      {executable && agentId && (status === "APPROVED" || status === "FAILED") ? <Action label="Run simulation" tone="primary" pending={pending} block={stacked} onClick={() => run("execute", "/api/app/execute")} /> : null}
       <Message text={error} />
     </div>
   );
@@ -645,6 +670,7 @@ export function InterpretButton({ opportunityId }: { opportunityId: string }) {
 export function AnalyzeButton() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [summary, setSummary] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   return (
     <form
@@ -653,24 +679,53 @@ export function AnalyzeButton() {
         event.preventDefault();
         setPending(true);
         setError(null);
+        setSummary(null);
         const response = await fetch("/api/app/analyze", { method: "POST" });
-        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        const data = (await response.json().catch(() => ({}))) as { error?: string; signals?: number; opportunities?: number };
         setPending(false);
         if (!response.ok) setError(data.error || "Analysis failed.");
-        else router.refresh();
+        else {
+          setSummary(`Analysis finished. ${data.signals ?? 0} signals and ${data.opportunities ?? 0} opportunities.`);
+          router.refresh();
+        }
       }}
     >
       <button className={secondaryButtonClass} disabled={pending} type="submit">{pending ? "Analyzing…" : "Re-analyze observed events"}</button>
       <Message text={error} />
+      <Success text={summary} />
     </form>
   );
 }
 
-function uploadMessage(status: string | undefined) {
-  if (status === "completed") return "File processed. Open Data sources to confirm the record count, then re-analyze from Overview or Signals.";
-  if (status === "pending" || status === "running") return "Upload received. Processing is still running. Check Data sources in a moment.";
-  if (status) return `Upload received. Current status: ${status.replace(/[_-]+/g, " ")}.`;
+function uploadMessage(data: {
+  status?: string;
+  error?: string;
+  recordsRead?: number;
+  recordsWritten?: number;
+  duplicatesSkipped?: number;
+  signals?: number;
+  opportunities?: number;
+}) {
+  if (data.status === "pending" || data.status === "running") return "Upload received. Processing is still running. Check Data sources in a moment.";
+  if (data.status === "completed") {
+    const parts = [
+      `${data.recordsRead ?? 0} rows read`,
+      `${data.recordsWritten ?? 0} written`,
+      `${data.duplicatesSkipped ?? 0} duplicates skipped`,
+      `${data.signals ?? 0} signals detected`,
+      `${data.opportunities ?? 0} opportunities generated`,
+    ];
+    return data.error ? `${parts.join(". ")}. ${data.error}` : `${parts.join(". ")}.`;
+  }
+  if (data.status) return `Upload received. Current status: ${data.status.replace(/[_-]+/g, " ")}.`;
   return "Upload received.";
+}
+
+function authErrorMessage(error: { message?: string; status?: number; statusText?: string }) {
+  if ((error.status && error.status >= 500) || /unavailable|ECONNREFUSED|database|fetch failed/i.test(`${error.message ?? ""} ${error.statusText ?? ""}`)) {
+    return SERVICE_UNAVAILABLE;
+  }
+  return error.message || "Authentication failed.";
 }
 
 function absoluteInviteLink(path: string) {

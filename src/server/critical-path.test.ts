@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { eq } from "drizzle-orm";
@@ -12,6 +13,7 @@ import { createId, sha256 } from "@/server/ids";
 import { WorkflowError, createSupportAgent, decideOpportunity, executeSupportWorkflow } from "@/server/modules/agents/execute";
 import { UploadError, acceptUpload } from "@/server/modules/business-connect/service";
 import { buildImpact } from "@/server/modules/impact/service";
+import { parseCsv } from "@/server/modules/ingestion/parse";
 import { ingestRecords } from "@/server/modules/ingestion/persist";
 import { loadObservedEvents } from "@/server/modules/intelligence/service";
 import { createOrganization, acceptInvitation, createInvitation } from "@/server/modules/organizations/service";
@@ -75,10 +77,16 @@ test("register through impact keeps organizations isolated", async () => {
   assert.equal(ownSignals.filter((signal) => signal.status === "active").length >= 6, true);
 
   const opportunities = await db.select().from(schema.opportunities).where(eq(schema.opportunities.organizationId, organizationId));
-  const support = opportunities.find((item) => item.sourceKey === "support_automation");
+  const supportOpportunities = opportunities.filter((item) => item.sourceKey.startsWith("repeated_support_question:"));
+  const support = supportOpportunities.find((item) => item.sourceKey === "repeated_support_question:password_reset");
   const sales = opportunities.find((item) => item.sourceKey === "sales_followup");
+  assert.equal(supportOpportunities.length, 4);
   assert.ok(support);
   assert.ok(sales);
+  await assert.rejects(
+    () => createSupportAgent(db, { organizationId, opportunityId: support.id, modelId: "muse-spark-1.3" }),
+    /Approve the opportunity/,
+  );
   await assert.rejects(
     () => decideOpportunity(db, { organizationId, opportunityId: support.id, userId: memberId, role: "member", decision: "approved" }),
     WorkflowError,
@@ -97,7 +105,7 @@ test("register through impact keeps organizations isolated", async () => {
   assert.ok(agentId);
   const execution = await executeSupportWorkflow(db, { organizationId, opportunityId: support.id, userId: ownerId, role: "owner" });
   assert.equal(execution.verified, true);
-  assert.equal(execution.sends, 4);
+  assert.equal(execution.sends, 1);
 
   const impact = await buildImpact(db, organizationId);
   const simulated = impact.metrics.find((metric) => metric.metricKey === "tasks_automated");
@@ -105,7 +113,7 @@ test("register through impact keeps organizations isolated", async () => {
   const verified = impact.metrics.find((metric) => metric.metricKey === "verified_runs");
   assert.equal(impact.synthetic, true);
   assert.equal(simulated?.classification, "simulated");
-  assert.equal(simulated?.value, 4);
+  assert.equal(simulated?.value, 1);
   assert.equal(minutes?.classification, "estimate");
   assert.equal(verified?.classification, "verified");
   assert.equal(verified?.value, 1);
@@ -146,6 +154,57 @@ test("register through impact keeps organizations isolated", async () => {
   assert.equal(leaked.signals.length, 0);
   const ownSearch = await searchWorkspace(db, organizationId, "password reset");
   assert.equal(ownSearch.events.length > 0, true);
+
+  const csvOwnerId = createId();
+  await db.insert(schema.user).values({
+    id: csvOwnerId,
+    name: "Ops Owner",
+    email: "ops-owner@example.test",
+    emailVerified: true,
+    createdAt: now,
+    updatedAt: now,
+  });
+  const csvOrganizationId = await createOrganization(db, {
+    userId: csvOwnerId,
+    name: "Apex Home Services",
+    departmentNames: ["Sales", "Dispatch", "Billing"],
+  });
+  const [csvSource] = await db.select().from(dataSources).where(eq(dataSources.organizationId, csvOrganizationId));
+  assert.ok(csvSource);
+  const realistic = readFileSync(path.join(process.cwd(), "src/server/modules/ingestion/fixtures/realistic-ops-signals.csv"));
+  const uploaded = await acceptUpload(db, {
+    organizationId: csvOrganizationId,
+    userId: csvOwnerId,
+    filename: "realistic-ops-signals.csv",
+    bytes: realistic,
+    asOf: new Date("2026-12-28T00:00:00.000Z"),
+  });
+  assert.equal(uploaded.queued, false);
+  if (!("written" in uploaded)) throw new Error("expected inline processing");
+  assert.equal(uploaded.written, 16);
+  assert.equal(uploaded.signals, 3);
+  assert.equal(uploaded.opportunities, 3);
+  const csvSignals = (await db.select().from(signals).where(eq(signals.organizationId, csvOrganizationId))).filter((row) => row.status === "active");
+  assert.equal(csvSignals.length, 3);
+  const csvOpportunities = (await db.select().from(schema.opportunities).where(eq(schema.opportunities.organizationId, csvOrganizationId))).filter((row) => row.status !== "REJECTED");
+  assert.equal(csvOpportunities.length, 3);
+  const converted = [
+    "occurred_at,body,customer,intent,approved_answer,type",
+    ...parseCsv(realistic.toString("utf8")).map((record) =>
+      [record.occurredAt, `"${record.body.replaceAll('"', '""')}"`, record.attributes.customer, record.attributes.intent, `"${String(record.attributes.approvedAnswer ?? "").replaceAll('"', '""')}"`, record.type].join(","),
+    ),
+  ].join("\n");
+  const replay = await ingestRecords(db, {
+    organizationId: csvOrganizationId,
+    dataSourceId: csvSource.id,
+    records: parseCsv(converted),
+    asOf: new Date("2026-12-28T00:00:00.000Z"),
+  });
+  assert.equal(replay.written, 0);
+  assert.equal(replay.skipped, 16);
+  assert.equal((await db.select().from(businessEvents).where(eq(businessEvents.organizationId, csvOrganizationId))).length, 16);
+  const replaySignals = (await db.select().from(signals).where(eq(signals.organizationId, csvOrganizationId))).filter((row) => row.status === "active");
+  assert.equal(replaySignals.find((row) => row.fingerprint.endsWith("quote_followup"))?.frequency, 6);
 
   await sql.end();
 });

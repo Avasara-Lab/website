@@ -6,7 +6,7 @@ import {
   stringAttr,
 } from "@/server/domain";
 
-const SUPPORT_MIN = 8;
+const SUPPORT_MIN = 5;
 const SALES_DELAY_DAYS = 5;
 const SALES_MIN = 5;
 const REPORT_MIN = 8;
@@ -192,5 +192,12 @@ function detectReporting(events: MemoryEventInput[]): DraftSignal[] {
 }
 
 export function evidenceExcerpt(event: MemoryEventInput) {
-  return excerpt(`${event.title}. ${event.body}`);
+  const title = event.title.replace(/\s+/g, " ").trim();
+  const body = event.body.replace(/\s+/g, " ").trim();
+  if (!title || !body) return excerpt(title || body);
+  if (body === title || body.startsWith(title) || title.startsWith(body)) return excerpt(body.length >= title.length ? body : title);
+  const joiner = /[.!?]$/.test(title) ? " " : ". ";
+  return excerpt(`${title}${joiner}${body}`);
 }
+
+export const SUPPORT_PATTERN_MIN = SUPPORT_MIN;

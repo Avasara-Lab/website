@@ -71,8 +71,8 @@ export async function acceptUpload(
     metadata: { name: inspected.safeName, bytes: input.bytes.length },
   });
   if (input.deferProcessing) return { fileId, jobId, queued: true };
-  await processStoredFile(db, { organizationId: input.organizationId, fileId, jobId, bytes: input.bytes, extension: inspected.extension, asOf: input.asOf });
-  return { fileId, jobId, queued: false };
+  const processed = await processStoredFile(db, { organizationId: input.organizationId, fileId, jobId, bytes: input.bytes, extension: inspected.extension, asOf: input.asOf });
+  return { fileId, jobId, queued: false, ...processed };
 }
 
 export async function processStoredFile(
@@ -85,10 +85,10 @@ export async function processStoredFile(
     if (!file || file.organizationId !== input.organizationId) throw new UploadError("The uploaded file is not in this organization.");
     const text = input.bytes.toString("utf8");
     if (input.extension === ".wav") {
-      await transcribeUpload(db, input.organizationId, file.dataSourceId, input.fileId, input.bytes, file.originalName);
+      const transcribed = await transcribeUpload(db, input.organizationId, file.dataSourceId, input.fileId, input.bytes, file.originalName);
       await markFile(db, input.fileId, { status: "processed", recordCount: 1 });
       await markJob(db, input.jobId, { status: "completed", recordsRead: 1, recordsWritten: 1, finishedAt: new Date() });
-      return;
+      return { read: 1, written: transcribed.written, skipped: transcribed.skipped, signals: transcribed.signals, opportunities: transcribed.opportunities, warning: null };
     }
     const records =
       input.extension === ".csv"
@@ -107,21 +107,39 @@ export async function processStoredFile(
       records,
       asOf: input.asOf,
     });
-    await markFile(db, input.fileId, { status: "processed", recordCount: result.written, error: null });
+    const warning = analysisWarning(records, result);
+    await markFile(db, input.fileId, { status: "processed", recordCount: result.written, error: warning });
     await markJob(db, input.jobId, {
       status: "completed",
       recordsRead: result.read,
       recordsWritten: result.written,
       finishedAt: new Date(),
-      error: null,
+      error: warning,
     });
+    return { ...result, warning };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Ingestion failed.";
     await markFile(db, input.fileId, { status: "failed", error: message });
     await markJob(db, input.jobId, { status: "failed", error: message, finishedAt: new Date() });
-    if (error instanceof ParseError || error instanceof UploadError) return;
+    if (error instanceof ParseError || error instanceof UploadError) return { read: 0, written: 0, skipped: 0, signals: 0, opportunities: 0, warning: message };
     throw error;
   }
+}
+
+function analysisWarning(
+  records: { type: string; attributes: Record<string, unknown> }[],
+  result: { written: number; skipped: number; signals: number },
+) {
+  if (result.signals > 0) return null;
+  const support = records.filter((record) => record.type === "support_conversation");
+  if (!support.length) {
+    return "Records were stored, but none were support conversations, sales activities, or manual weekly reports, so analysis found no signals. Include a type column such as support_conversation.";
+  }
+  const withIntent = support.filter((record) => typeof record.attributes.intent === "string" && record.attributes.intent.trim());
+  if (!withIntent.length) {
+    return "Records were stored, but support rows have no intent, category, topic, or issue_type, and the wording did not match a known pattern. Add an intent column so repeated questions can be counted.";
+  }
+  return "Records were stored, but no repeated pattern cleared the detector. A support intent needs at least 5 conversations before it becomes a signal.";
 }
 
 async function pdfRecords(bytes: Buffer, name: string) {
@@ -162,7 +180,7 @@ async function transcribeUpload(db: AppDatabase, organizationId: string, dataSou
         : result.error,
     );
   }
-  await ingestRecords(db, {
+  return ingestRecords(db, {
     organizationId,
     dataSourceId,
     uploadedFileId: fileId,

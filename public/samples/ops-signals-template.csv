@@ -1,0 +1,6 @@
+type,date,customer,message,intent,department,approved_answer
+support_conversation,2026-12-01,Sample Customer A,"I requested a quote three days ago and still have not heard back.",quote_followup,Sales,Apologize for the delay and send the itemized estimate.
+support_conversation,2026-12-02,Sample Customer B,"Checking in on the repair estimate from Monday.",quote_followup,Sales,Apologize for the delay and send the itemized estimate.
+support_conversation,2026-12-03,Sample Customer C,"Can someone resend my quote?",quote_followup,Sales,Apologize for the delay and send the itemized estimate.
+support_conversation,2026-12-04,Sample Customer D,"Still waiting on pricing for the job we discussed.",quote_followup,Sales,Apologize for the delay and send the itemized estimate.
+support_conversation,2026-12-05,Sample Customer E,"Followed up twice for our quote. Are you taking new jobs?",quote_followup,Sales,Apologize for the delay and send the itemized estimate.

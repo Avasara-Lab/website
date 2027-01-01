@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import ExcelJS from "exceljs";
-import { parseCsv, parseJsonRecords, parseTextRecords, parseXlsx } from "@/server/modules/ingestion/parse";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { ParseError, parseCsv, parseJsonRecords, parseTextRecords, parseXlsx } from "@/server/modules/ingestion/parse";
 
 test("parsers read csv, json, and text without inventing a type", () => {
   const csv = parseCsv('type,occurred_at,title,body,customer\nsupport_conversation,2026-05-01T00:00:00.000Z,Reset,"Password, please",Northwind\n');
@@ -53,6 +55,27 @@ test("json nested attributes flatten onto the record", () => {
   assert.equal(records[1]?.attributes.activityType, "call");
   assert.equal(records[1]?.attributes.approvedAnswer, "Call the buyer.");
   assert.deepEqual(parseJsonRecords(JSON.stringify({ records: [{ type: "document", body: "Notes", attributes: {} }] }))[0]?.attributes, {});
+});
+
+test("csv aliases read a realistic support export", () => {
+  const csv = readFileSync(path.join(process.cwd(), "src/server/modules/ingestion/fixtures/realistic-ops-signals.csv"), "utf8");
+  const records = parseCsv(csv);
+  assert.equal(records.length, 16);
+  assert.equal(records[0]?.type, "support_conversation");
+  assert.equal(records[0]?.attributes.customer, "John Miller");
+  assert.equal(records[0]?.attributes.intent, "quote_followup");
+  assert.match(records[0]?.body ?? "", /quote for an AC replacement/);
+  assert.equal(records[0]?.occurredAt.startsWith("2026-12-01"), true);
+  const aliased = parseCsv("created_at,client,content,category,team,resolution\n2026-12-01,Northwind,Need a quote,quote_followup,Sales,Send the estimate.\n");
+  assert.equal(aliased[0]?.type, "support_conversation");
+  assert.equal(aliased[0]?.attributes.customer, "Northwind");
+  assert.equal(aliased[0]?.attributes.intent, "quote_followup");
+  assert.equal(aliased[0]?.attributes.department, "Sales");
+  assert.equal(aliased[0]?.attributes.approvedAnswer, "Send the estimate.");
+});
+
+test("csv without a message column fails with a usable error", () => {
+  assert.throws(() => parseCsv("type,date,customer\nsupport_conversation,2026-12-01,John\n"), (error: unknown) => error instanceof ParseError && /message column/.test(error.message));
 });
 
 test("xlsx uses the same columns as csv", async () => {
