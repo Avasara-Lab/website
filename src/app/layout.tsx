@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter, Newsreader } from "next/font/google";
 import { GoogleAnalytics } from "@/components/google-analytics";
+import { gaMeasurementId } from "@/lib/ga";
 import { marketingSiteIsVisible } from "@/lib/marketing-mode";
 import { opportunity } from "@/lib/opportunity";
 import { site } from "@/lib/site";
@@ -82,9 +84,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to content
         </a>
         {children}
-        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? (
-          <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
-        ) : null}
+        <Suspense fallback={null}>
+          <GoogleAnalytics measurementId={gaMeasurementId()} />
+        </Suspense>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }}

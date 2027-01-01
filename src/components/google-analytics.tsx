@@ -1,11 +1,9 @@
-"use client";
-
 import Script from "next/script";
-import { usePathname } from "next/navigation";
+import { headers } from "next/headers";
 
-export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
-  const pathname = usePathname();
+export async function GoogleAnalytics({ measurementId }: { measurementId: string }) {
   if (!/^G-[A-Z0-9]+$/.test(measurementId)) return null;
+  const pathname = (await headers()).get("x-pathname") ?? "";
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
 
   return (
