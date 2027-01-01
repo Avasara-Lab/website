@@ -2,11 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { orderdesk, orderdeskTiers } from "./orderdesk";
 
-test("the demo CTA stays the Calendly booking URL and contact stays secondary", () => {
-  assert.equal(
-    orderdesk.demoCtaHref,
-    "https://calendly.com/theraqeshsuthar/avasara-orderdesk-15-min-demo",
-  );
+test("the demo CTA opens the OrderDesk booking page and contact stays secondary", () => {
+  assert.equal(orderdesk.demoCtaHref, "/book/orderdesk-demo");
   assert.equal(orderdesk.emailCtaHref, "/contact?help=automation&source=orderdesk");
   assert.equal(orderdesk.emailCtaLabel, "Discuss Your Project");
   assert.equal(orderdesk.contactEmail, "jaivin@avasaralab.com");

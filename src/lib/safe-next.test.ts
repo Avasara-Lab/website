@@ -6,6 +6,7 @@ test("product paths are preserved", () => {
   assert.equal(safeNextPath("/app"), "/app");
   assert.equal(safeNextPath("/app/radar"), "/app/radar");
   assert.equal(safeNextPath("/app/opportunities/6f1e7a2c-1b3d-4e5f-8a90-aabbccddeeff"), "/app/opportunities/6f1e7a2c-1b3d-4e5f-8a90-aabbccddeeff");
+  assert.equal(safeNextPath("/admin/scheduling"), "/admin/scheduling");
 });
 
 test("queries and hashes are dropped", () => {

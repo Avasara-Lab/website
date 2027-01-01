@@ -21,6 +21,7 @@ export type OutboundEmail = {
   subject: string;
   text: string;
   replyTo?: string;
+  attachments?: { filename: string; content: string; contentType?: string }[];
 };
 
 export type ResendSender = {
@@ -33,6 +34,7 @@ type ResendPayload = {
   replyTo?: string;
   subject: string;
   text: string;
+  attachments?: { filename: string; content: string; contentType?: string }[];
 };
 
 export type ResendErrorLike = {
@@ -118,6 +120,7 @@ export function createResendSender(
         text: message.text,
       };
       if (message.replyTo) payload.replyTo = message.replyTo;
+      if (message.attachments?.length) payload.attachments = message.attachments;
       const { data, error } = await resend.emails.send(payload);
       if (error || !data?.id) {
         console.error("Resend send failed", error ?? { message: "Resend did not return a message id" });

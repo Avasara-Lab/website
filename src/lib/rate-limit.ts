@@ -63,6 +63,11 @@ export function createMemoryRateLimiter(options: {
  * instead, a visitor can spoof the key. The address is kept only in the
  * rate-limit store for the current window.
  */
+export const schedulingBookingLimiter = createMemoryRateLimiter({
+  limit: 8,
+  windowMs: 15 * 60 * 1000,
+});
+
 export function clientRateKey(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   const candidate = forwarded?.split(",")[0]?.trim() ?? "";

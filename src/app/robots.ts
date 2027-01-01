@@ -6,6 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: ["/admin", "/admin/", "/book/cancel", "/book/reschedule"],
     },
     sitemap: new URL("/sitemap.xml", site.url).toString(),
   };
