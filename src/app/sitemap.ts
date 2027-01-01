@@ -17,6 +17,9 @@ const marketingPaths = [
   "/adobe",
   "/blog",
   ...listBlogPosts().map((post) => `/blog/${post.slug}`),
+  "/tools",
+  "/tools/po-cost-calculator",
+  "/tools/aep-xdm-linter",
   "/about",
   "/book",
   "/book/orderdesk-demo",
@@ -42,6 +45,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "/book/orderdesk-demo",
         "/book/adobe-intro",
         ...listBlogPosts().map((post) => `/blog/${post.slug}`),
+        "/tools",
+        "/tools/po-cost-calculator",
+        "/tools/aep-xdm-linter",
         "/about",
         "/contact",
       ];
@@ -52,8 +58,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? "2027-01-01"
         : path === "/blog" || path.startsWith("/blog/")
         ? "2026-12-31"
-        : path === "/adobe"
-          ? "2026-12-30"
+        : path === "/tools" || path.startsWith("/tools/")
+          ? "2027-01-01"
+          : path === "/adobe"
+            ? "2026-12-30"
           : marketing
             ? "2026-12-29"
             : path === "/orderdesk"

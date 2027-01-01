@@ -19,7 +19,9 @@ function usesMarketingChrome(pathname: string, showMarketing: boolean) {
     pathname === "/orderdesk" ||
     pathname === "/adobe" ||
     pathname === "/blog" ||
-    pathname.startsWith("/blog/")
+    pathname.startsWith("/blog/") ||
+    pathname === "/tools" ||
+    pathname.startsWith("/tools/")
   );
 }
 
