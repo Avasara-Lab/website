@@ -12,6 +12,9 @@ export function SiteFooter() {
             {site.tagline} We help US and global B2B teams find a practical AI,
             automation, or software engagement and judge whether it worked.
           </p>
+          <p className="mt-4 max-w-sm text-xs leading-5 text-on-inverse/60">
+            {site.name} · {site.addressLine}
+          </p>
         </div>
         <div className="lg:col-span-4">
           <p className="text-xs font-semibold tracking-[0.14em] text-on-inverse/60 uppercase">Services</p>

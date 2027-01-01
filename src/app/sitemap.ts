@@ -38,13 +38,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "/adobe",
         "/blog",
         ...listBlogPosts().map((post) => `/blog/${post.slug}`),
+        "/about",
         "/login",
         "/register",
       ];
   return paths.map((path) => ({
     url: new URL(path, site.url).toString(),
     lastModified:
-      path === "/blog" || path.startsWith("/blog/")
+      path === "/about"
+        ? "2027-01-01"
+        : path === "/blog" || path.startsWith("/blog/")
         ? "2026-12-31"
         : path === "/adobe"
           ? "2026-12-30"

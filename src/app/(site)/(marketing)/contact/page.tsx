@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { EnquiryFormGate } from "@/components/enquiry-form";
 import { Eyebrow, Section, StatusNote } from "@/components/section";
-import { pageMetadata } from "@/lib/site";
+import { pageMetadata, site } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Contact",
@@ -32,6 +32,9 @@ export default function ContactPage() {
               fails, the details stay on the page so you can retry.
             </StatusNote>
           </div>
+          <p className="mt-6 text-sm leading-6 text-muted">
+            {site.name} · {site.addressLine}
+          </p>
         </div>
         <div className="lg:col-span-8">
           <Suspense

@@ -56,6 +56,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     description: product ? opportunity.description : site.description,
     url: site.url,
     slogan: product ? opportunity.title : site.tagline,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: site.postalAddress.streetAddress,
+      addressLocality: site.postalAddress.addressLocality,
+      postalCode: site.postalAddress.postalCode,
+      addressCountry: site.postalAddress.addressCountry,
+    },
   };
 
   return (
