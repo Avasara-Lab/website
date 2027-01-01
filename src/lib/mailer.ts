@@ -18,6 +18,7 @@ export type Mailer = {
 
 export type OutboundEmail = {
   to: string;
+  cc?: string;
   subject: string;
   text: string;
   replyTo?: string;
@@ -31,6 +32,7 @@ export type ResendSender = {
 type ResendPayload = {
   from: string;
   to: string[];
+  cc?: string[];
   replyTo?: string;
   subject: string;
   text: string;
@@ -94,6 +96,22 @@ export function readMailConfig(
 }
 
 /** Sender for mail that is not a contact enquiry. `CONTACT_TO_EMAIL` is not required. */
+export const defaultEnquiryCcEmail = "theraqeshsuthar@gmail.com";
+
+/** CC for internal enquiry and booking notifications. Unset uses the default. Blank disables the copy. */
+export function enquiryCcEmail(
+  env: Record<string, string | undefined> = process.env,
+  recipient?: string,
+) {
+  const raw = env.ENQUIRY_CC_EMAIL;
+  const value = raw === undefined ? defaultEnquiryCcEmail : raw.trim();
+  if (!value) return null;
+  const address = extractEmailAddress(value);
+  if (!address || value.includes(",") || value !== address) return null;
+  if (recipient && address.toLowerCase() === recipient.toLowerCase()) return null;
+  return address;
+}
+
 export function readSenderConfig(
   env: Record<string, string | undefined> = process.env,
 ): { apiKey: string; from: string } | null {
@@ -119,6 +137,10 @@ export function createResendSender(
         subject: message.subject,
         text: message.text,
       };
+      const cc = message.cc ? extractEmailAddress(message.cc) : null;
+      if (cc && message.cc?.trim() === cc && cc.toLowerCase() !== to.toLowerCase()) {
+        payload.cc = [cc];
+      }
       if (message.replyTo) payload.replyTo = message.replyTo;
       if (message.attachments?.length) payload.attachments = message.attachments;
       const { data, error } = await resend.emails.send(payload);
@@ -135,8 +157,10 @@ export function createResendMailer(config: MailConfig, client?: ResendLike): Mai
   const sender = createResendSender(config, client);
   return {
     async send(enquiry, submittedAt) {
+      const cc = enquiryCcEmail(process.env, config.to);
       return sender.send({
         to: config.to,
+        cc: cc ?? undefined,
         replyTo: enquiry.email,
         subject: enquirySubject(enquiry),
         text: enquiryText(enquiry, submittedAt),

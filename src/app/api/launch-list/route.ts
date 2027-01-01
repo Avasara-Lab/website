@@ -1,6 +1,6 @@
 import { handleLaunchListRequest } from "@/lib/launch-list-handler";
 import { launchListSubject, launchListText } from "@/lib/launch-list";
-import { createResendSender, readMailConfig } from "@/lib/mailer";
+import { createResendSender, enquiryCcEmail, readMailConfig } from "@/lib/mailer";
 import { createMemoryRateLimiter } from "@/lib/rate-limit";
 
 /**
@@ -20,8 +20,10 @@ export async function POST(request: Request) {
       sender && config
         ? {
             async send(email, submittedAt) {
+              const cc = enquiryCcEmail(process.env, config.to);
               return sender.send({
                 to: config.to,
+                cc: cc ?? undefined,
                 replyTo: email,
                 subject: launchListSubject(),
                 text: launchListText(email, submittedAt),

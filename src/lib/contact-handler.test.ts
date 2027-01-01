@@ -123,7 +123,7 @@ test("an adobe source tags the enquiry subject and body", async () => {
   assert.equal(response.status, 200);
   assert.equal(body.delivered, true);
   assert.equal(sent.length, 1);
-  assert.equal(sent[0]?.subject, "Adobe services enquiry from Northwind");
+  assert.equal(sent[0]?.subject, "[Avasara enquiry] Adobe services enquiry from Northwind");
   assert.match(sent[0]?.text ?? "", /Source: Adobe services/);
   assert.match(sent[0]?.text ?? "", /Help requested: Adobe Experience Cloud services/);
 });
@@ -148,7 +148,7 @@ test("a blog source tags the enquiry subject and body", async () => {
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.delivered, true);
-  assert.equal(sent[0]?.subject, "Blog enquiry from Northwind");
+  assert.equal(sent[0]?.subject, "[Avasara enquiry] Blog enquiry from Northwind");
   assert.match(sent[0]?.text ?? "", /Source: Blog: AJO offer decisioning checklist/);
 });
 

@@ -211,6 +211,7 @@ Two profiles share one process. The public site can run without the database. Th
 | `GOOGLE_SITE_VERIFICATION` | Optional | Optional | Server-read and env-only. There is no default. When set, the site emits a `google-site-verification` meta tag. Unset means the tag is omitted. Search Console can also be verified through DNS. |
 | `RESEND_API_KEY` | Required for delivery | Required for delivery | Server only. Without it the contact API returns delivery unavailable. |
 | `CONTACT_TO_EMAIL` | Required for delivery | Required for delivery | Server only. One inbox. |
+| `ENQUIRY_CC_EMAIL` | Optional | Optional | Server only. CC for contact, launch-list, and scheduler host notifications. Unset copies `theraqeshsuthar@gmail.com`. Blank sends no CC. |
 | `CONTACT_FROM_EMAIL` | Required for delivery | Required for delivery | Server only. A sender on a domain Resend has verified. Also the invitation sender. |
 | `DATABASE_URL` | Omit | Required | Server only. PostgreSQL URL (`postgres://` or `postgresql://`), including the provider’s TLS parameters when it requires them (for example `sslmode=require`). Production points at Supabase. |
 | `BETTER_AUTH_SECRET` | Omit | Required | Server only. At least 32 random characters in production. Never commit a real value. |
@@ -283,7 +284,7 @@ Do not remove the current `avasaralab.com` website to make room for this app unt
 
 `.gitignore` ignores `.env*` and keeps `.env.example`. Do not commit production URLs, API keys, or the auth secret. Set them in the host’s environment UI. Hostinger masks stored values on read. Do not copy a masked value back into a replace call.
 
-Server-only names: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `MODEL_API_KEY`, `META_API_BASE_URL`, `REDIS_URL`, and the `R2_*` keys. They are read in server modules. They are not `NEXT_PUBLIC_` variables.
+Server-only names: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `ENQUIRY_CC_EMAIL`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `MODEL_API_KEY`, `META_API_BASE_URL`, `REDIS_URL`, and the `R2_*` keys. They are read in server modules. They are not `NEXT_PUBLIC_` variables.
 
 ### Smoke checklist
 

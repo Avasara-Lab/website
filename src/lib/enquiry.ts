@@ -195,15 +195,15 @@ export function parseEnquiry(input: unknown): EnquiryParseResult {
 export function enquirySubject(enquiry: Enquiry): string {
   const clean = enquiry.company.replace(/[\r\n]+/g, " ").slice(0, 80);
   if (enquiry.source === "adobe") {
-    return `Adobe services enquiry from ${clean}`;
+    return `[Avasara enquiry] Adobe services enquiry from ${clean}`;
   }
   if (enquiry.source === "orderdesk") {
-    return `OrderDesk enquiry from ${clean}`;
+    return `[Avasara enquiry] OrderDesk enquiry from ${clean}`;
   }
   if (enquiry.source.startsWith("blog-")) {
-    return `Blog enquiry from ${clean}`;
+    return `[Avasara enquiry] Blog enquiry from ${clean}`;
   }
-  return `Avasara Lab enquiry from ${clean}`;
+  return `[Avasara enquiry] Avasara Lab enquiry from ${clean}`;
 }
 
 export function enquiryText(enquiry: Enquiry, submittedAt: string): string {
