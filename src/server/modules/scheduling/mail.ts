@@ -1,7 +1,7 @@
 import { buildIcs } from "@/lib/scheduling/ics";
 import { publicSiteOrigin, schedulingNotifyEmail } from "@/lib/scheduling/config";
 import { formatInZone } from "@/lib/scheduling/timezone";
-import { createResendSender, readSenderConfig, ResendSendError } from "@/lib/mailer";
+import { createResendSender, enquiryCcEmail, readSenderConfig, ResendSendError } from "@/lib/mailer";
 
 export type BookingMailInput = {
   bookingId: string;
@@ -50,8 +50,10 @@ export async function sendBookingEmails(input: BookingMailInput) {
     text: inviteeText(input, origin),
     attachments,
   });
+  const cc = enquiryCcEmail(process.env, notify);
   const host = await sendOne(sender, {
     to: notify,
+    cc: cc ?? undefined,
     replyTo: input.inviteeEmail,
     subject: hostSubject(input),
     text: hostText(input, origin),
@@ -64,6 +66,7 @@ async function sendOne(
   sender: ReturnType<typeof createResendSender>,
   message: {
     to: string;
+    cc?: string;
     replyTo: string;
     subject: string;
     text: string;
@@ -79,15 +82,15 @@ async function sendOne(
 }
 
 function inviteeSubject(input: BookingMailInput) {
-  if (input.kind === "cancelled") return `Cancelled: ${input.title}`;
-  if (input.kind === "rescheduled") return `Rescheduled: ${input.title}`;
-  return `Confirmed: ${input.title}`;
+  if (input.kind === "cancelled") return `[Avasara booking] Cancelled: ${input.title}`;
+  if (input.kind === "rescheduled") return `[Avasara booking] Rescheduled: ${input.title}`;
+  return `[Avasara booking] Confirmed: ${input.title}`;
 }
 
 function hostSubject(input: BookingMailInput) {
-  if (input.kind === "cancelled") return `Cancelled booking: ${input.title} with ${input.inviteeName}`;
-  if (input.kind === "rescheduled") return `Rescheduled booking: ${input.title} with ${input.inviteeName}`;
-  return `New booking: ${input.title} with ${input.inviteeName}`;
+  if (input.kind === "cancelled") return `[Avasara booking] Cancelled booking: ${input.title} with ${input.inviteeName}`;
+  if (input.kind === "rescheduled") return `[Avasara booking] Rescheduled booking: ${input.title} with ${input.inviteeName}`;
+  return `[Avasara booking] New booking: ${input.title} with ${input.inviteeName}`;
 }
 
 function inviteeText(input: BookingMailInput, origin: string) {

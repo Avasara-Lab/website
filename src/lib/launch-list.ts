@@ -55,7 +55,7 @@ export function parseLaunchListSignup(input: unknown): LaunchListParseResult {
 }
 
 export function launchListSubject(): string {
-  return "Avasara Lab launch list signup";
+  return "[Avasara enquiry] Avasara Lab launch list signup";
 }
 
 export function launchListText(email: string, submittedAt: string): string {
